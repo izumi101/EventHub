@@ -4,8 +4,9 @@ import logging
 
 from django.db import transaction
 from django.db.models import Count, Exists, OuterRef, Q
-from django.http import Http404
+from django.http import Http404, HttpResponse
 from django.utils import timezone
+from django.utils.http import content_disposition_header
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import (
     OpenApiParameter,
@@ -34,6 +35,8 @@ from mfa.stepup import require_recent_mfa
 
 from .. import schema as api
 from ..analytics import event_analytics, net_revenue
+from ..analytics_report import LANGUAGES as REPORT_LANGUAGES
+from ..analytics_report import XLSX_CONTENT_TYPE, analytics_workbook, report_filename
 from ..exports import attendees_csv_response
 from ..messaging import broadcast_to_attendees
 from ..models import Category, Event, EventSeat, SeatMap, TicketType
@@ -634,6 +637,46 @@ class EventViewSet(viewsets.ModelViewSet):
         return Response(event_analytics(event))
 
     @extend_schema(
+        parameters=[
+            OpenApiParameter(
+                'lang',
+                str,
+                enum=list(REPORT_LANGUAGES),
+                default='en',
+                description='Language of the sheet names, headings and labels.',
+            )
+        ],
+        responses={
+            (200, XLSX_CONTENT_TYPE): OpenApiResponse(
+                OpenApiTypes.BINARY,
+                description='The analytics of the event as an Excel workbook with charts.',
+            ),
+            400: ERROR,
+            403: ERROR,
+            401: UNAUTHENTICATED,
+            404: NOT_FOUND,
+        },
+    )
+    @action(detail=True, methods=['get'], permission_classes=[IsAuthenticated], url_path='analytics/export')
+    def analytics_export(self, request, pk=None):
+        """The sales analytics as an .xlsx report: summary, daily sales, ticket
+        types and promoters, each with a native Excel chart. Same numbers as
+        `analytics/`; no personal data, so no second factor is needed."""
+        event = self.get_object()
+        if not can_manage_event(event, request.user):
+            return Response({'error': 'Unauthorized'}, status=status.HTTP_403_FORBIDDEN)
+        language = request.query_params.get('lang', 'en')
+        if language not in REPORT_LANGUAGES:
+            return Response(
+                {'error': f'lang must be one of: {", ".join(REPORT_LANGUAGES)}.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        response = HttpResponse(analytics_workbook(event, language), content_type=XLSX_CONTENT_TYPE)
+        response['Content-Disposition'] = content_disposition_header(True, report_filename(event))
+        response['Cache-Control'] = 'no-store'
+        return response
+
+    @extend_schema(
         request=api.BroadcastRequestSerializer,
         responses={200: api.BroadcastResultSerializer, 400: ERROR, 403: ERROR, 401: UNAUTHENTICATED, 404: NOT_FOUND},
     )
@@ -655,7 +698,9 @@ class EventViewSet(viewsets.ModelViewSet):
 
     @extend_schema(
         responses={
-            (200, 'text/csv'): OpenApiResponse(OpenApiTypes.STR, description='Attendee list as CSV.'),
+            (200, XLSX_CONTENT_TYPE): OpenApiResponse(
+                OpenApiTypes.BINARY, description='Attendee list as an Excel workbook.'
+            ),
             403: OpenApiResponse(ERROR.response, description='Refused; `code` mfa_step_up_required asks for 2FA.'),
             401: UNAUTHENTICATED,
             404: NOT_FOUND,
@@ -663,7 +708,7 @@ class EventViewSet(viewsets.ModelViewSet):
     )
     @action(detail=True, methods=['get'], permission_classes=[IsAuthenticated], url_path='export-attendees')
     def export_attendees(self, request, pk=None):
-        """CSV of all attendees for the organizer to download (personal data:
+        """Excel workbook of all attendees for the organizer to download (personal data:
         needs a recent second factor)."""
         event = self.get_object()
         if not can_manage_event(event, request.user):

@@ -2991,6 +2991,66 @@ paths:
               schema:
                 $ref: '#/components/schemas/Detail'
           description: No such object (or not visible to you).
+  /api/v1/events/{id}/analytics/export/:
+    get:
+      operationId: events_analytics_export_retrieve
+      description: |-
+        The sales analytics as an .xlsx report: summary, daily sales, ticket
+        types and promoters, each with a native Excel chart. Same numbers as
+        `analytics/`; no personal data, so no second factor is needed.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this event.
+        required: true
+      - in: query
+        name: lang
+        schema:
+          type: string
+          enum:
+          - en
+          - kk
+          - ru
+          default: en
+        description: Language of the sheet names, headings and labels.
+      tags:
+      - events
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+          description: The analytics of the event as an Excel workbook with charts.
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: The request was refused; see `error`.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: The request was refused; see `error`.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Detail'
+          description: Missing or invalid access token.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Detail'
+          description: No such object (or not visible to you).
   /api/v1/events/{id}/approve/:
     post:
       operationId: events_approve_create
@@ -3248,7 +3308,7 @@ paths:
     get:
       operationId: events_export_attendees_retrieve
       description: |-
-        CSV of all attendees for the organizer to download (personal data:
+        Excel workbook of all attendees for the organizer to download (personal data:
         needs a recent second factor).
       parameters:
       - in: path
@@ -3264,10 +3324,11 @@ paths:
       responses:
         '200':
           content:
-            text/csv:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
               schema:
                 type: string
-          description: Attendee list as CSV.
+                format: binary
+          description: Attendee list as an Excel workbook.
         '403':
           content:
             application/json:
