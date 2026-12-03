@@ -400,6 +400,71 @@
             },
             "url": "{{baseUrl}}/events/{{createdEventId}}/registrations/"
           }
+        },
+        {
+          "name": "Event Analytics",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{organizerAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [],
+            "url": "{{baseUrl}}/events/{{createdEventId}}/analytics/"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('analytics answers 200 with KPIs', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json()).to.have.property('kpis');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Event Analytics Report (Excel)",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{organizerAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [],
+            "url": "{{baseUrl}}/events/{{createdEventId}}/analytics/export/?lang=ru"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('the report is an .xlsx attachment', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.headers.get('Content-Type')).to.include('spreadsheetml.sheet');",
+                  "  pm.expect(pm.response.headers.get('Content-Disposition')).to.include('-analytics.xlsx');",
+                  "});"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
