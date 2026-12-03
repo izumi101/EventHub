@@ -240,6 +240,17 @@ test('the sales chart, ticket types and reviews show what this organizer sold', 
     await buyMockTicket(request, (await createAttendee(request)).session, event.id);
   }
 
+  // The money the organizer keeps is the server's to compute (fees, tax):
+  // read it from the analytics endpoint instead of assuming price x tickets.
+  const usd = (amount: number | string) =>
+    new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(Number(amount));
+  const kpis = await json<{
+    kpis: { net_revenue: number };
+    by_ticket_type: { revenue: number }[];
+  }>(await request.get(`/api/v1/events/${event.id}/analytics/`, { headers: bearer(solo) }));
+  const net = usd(kpis.kpis.net_revenue);
+  const tierRevenue = usd(kpis.by_ticket_type[0].revenue);
+
   const analytics: string[] = [];
   page.on('request', (r) => {
     if (r.url().includes(`/events/${event.id}/analytics/`)) analytics.push(r.url());
@@ -249,10 +260,10 @@ test('the sales chart, ticket types and reviews show what this organizer sold', 
   await openSignedIn(page, solo, '/organizer/dashboard');
   await todayAnswer;
 
-  // Chart: the 30-day totals are this run's two tickets and their $50.00.
+  // Chart: the 30-day totals are this run's two tickets and their net revenue.
   await expect(page.getByTestId('chart')).toBeVisible();
   await expect(page.getByTestId('chart-total-tickets')).toHaveText('2');
-  await expect(page.getByTestId('chart-total-revenue')).toHaveText('$50.00');
+  await expect(page.getByTestId('chart-total-revenue')).toHaveText(net);
   await expect(page.getByTestId('chart-ticket-bar')).toHaveCount(1);
   await expect(page.getByTestId('chart-revenue-bar')).toHaveCount(1);
   await expect(page).toHaveURL(/\/organizer\/dashboard$/);
@@ -264,14 +275,14 @@ test('the sales chart, ticket types and reviews show what this organizer sold', 
   // The keyboard reads a day out: the latest one is where the sales are.
   await page.getByTestId('chart-scroll').focus();
   await expect(page.getByTestId('chart-readout')).toContainText('2 tickets');
-  await expect(page.getByTestId('chart-readout')).toContainText('$50.00 net revenue');
+  await expect(page.getByTestId('chart-readout')).toContainText(`${net} net revenue`);
 
   // The same numbers as a table, with the totals row.
   await page.getByTestId('chart-table-toggle').click();
   const footer = page.getByTestId('chart-table').locator('tfoot');
   await expect(footer).toContainText('Total');
   await expect(footer).toContainText('2');
-  await expect(footer).toContainText('$50.00');
+  await expect(footer).toContainText(net);
   await expect(page.getByTestId('chart-table-row')).toHaveCount(30);
 
   // The range toggle: arrow keys move it, the URL follows, the totals are the same.
@@ -284,7 +295,7 @@ test('the sales chart, ticket types and reviews show what this organizer sold', 
   await expect(page.getByTestId('chart-total-tickets')).toHaveText('2');
   await page.reload();
   await expect(page.getByRole('radio', { name: '7 days' })).toHaveAttribute('aria-checked', 'true');
-  await expect(page.getByTestId('chart-total-revenue')).toHaveText('$50.00');
+  await expect(page.getByTestId('chart-total-revenue')).toHaveText(net);
   await page.getByRole('radio', { name: '30 days' }).click();
   await expect(page).not.toHaveURL(/range=/);
 
@@ -307,7 +318,7 @@ test('the sales chart, ticket types and reviews show what this organizer sold', 
   await expect(row.locator('th')).toHaveText('General');
   await expect(row.getByTestId('ticket-types-sold')).toHaveText('2');
   await expect(row.getByTestId('ticket-types-left')).toHaveText('Unlimited');
-  await expect(row.getByTestId('ticket-types-revenue')).toHaveText('$50.00');
+  await expect(row.getByTestId('ticket-types-revenue')).toHaveText(tierRevenue);
   await toggle.click();
   await toggle.click();
   await expect(row).toHaveCount(1);
