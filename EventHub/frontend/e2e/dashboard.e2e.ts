@@ -324,17 +324,22 @@ test('the sales chart, ticket types and reviews show what this organizer sold', 
   await expect(row).toHaveCount(1);
   expect(analytics).toHaveLength(1);
 
-  // A narrow phone: the chart scrolls inside its box, the page does not.
+  // A narrow phone: the chart scrolls inside its box, the page does not. The
+  // sidebar animates closed after the resize (the page is 150 px wider for
+  // ~100 ms), so wait for the layout to settle instead of measuring once.
   await page.setViewportSize({ width: 375, height: 800 });
-  const overflow = await page.evaluate(() => ({
-    page: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    chart: (() => {
-      const box = document.querySelector('[data-testid="chart-scroll"]');
-      return box ? box.scrollWidth - box.clientWidth : -1;
-    })(),
-  }));
-  expect(overflow.page).toBeLessThanOrEqual(0);
-  expect(overflow.chart).toBeGreaterThan(0);
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      ),
+    )
+    .toBeLessThanOrEqual(0);
+  const chartOverflow = await page.evaluate(() => {
+    const box = document.querySelector('[data-testid="chart-scroll"]');
+    return box ? box.scrollWidth - box.clientWidth : -1;
+  });
+  expect(chartOverflow).toBeGreaterThan(0);
 
   expect(errors).toEqual([]);
 });
