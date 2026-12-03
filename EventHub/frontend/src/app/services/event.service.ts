@@ -20,6 +20,7 @@ import {
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import type { components } from '../api/openapi';
+import type { Lang } from '../i18n/languages';
 
 @Injectable({ providedIn: 'root' })
 export class EventService {
@@ -267,6 +268,14 @@ export class EventService {
     return this.http.get<EventAnalytics>(`${this.apiUrl}/events/${eventId}/analytics/`);
   }
 
+  /** The analytics as an Excel workbook (summary, daily sales, ticket types, promoters, with charts). */
+  exportAnalyticsReport(eventId: number, lang: Lang): Observable<Blob> {
+    return this.http.get(`${this.apiUrl}/events/${eventId}/analytics/export/`, {
+      params: new HttpParams().set('lang', lang),
+      responseType: 'blob',
+    });
+  }
+
   // ── Virtual waiting queue ──
   queueJoin(eventId: number): Observable<QueueStatus> {
     return this.http.post<QueueStatus>(`${this.apiUrl}/events/${eventId}/queue_join/`, {});
@@ -323,7 +332,7 @@ export class EventService {
       .pipe(map(listItems));
   }
 
-  // ── Attendee CSV export (returns a Blob to trigger a download) ──
+  // ── Attendee Excel export (returns a Blob to trigger a download) ──
   exportAttendeesUrl(eventId: number): string {
     return `${this.apiUrl}/events/${eventId}/export-attendees/`;
   }

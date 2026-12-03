@@ -1138,6 +1138,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/events/{id}/analytics/export/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description The sales analytics as an .xlsx report: summary, daily sales, ticket
+         *     types and promoters, each with a native Excel chart. Same numbers as
+         *     `analytics/`; no personal data, so no second factor is needed.
+         */
+        get: operations["events_analytics_export_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/events/{id}/approve/": {
         parameters: {
             query?: never;
@@ -1237,7 +1258,7 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * @description CSV of all attendees for the organizer to download (personal data:
+         * @description Excel workbook of all attendees for the organizer to download (personal data:
          *     needs a recent second factor).
          */
         get: operations["events_export_attendees_retrieve"];
@@ -7286,6 +7307,68 @@ export interface operations {
             };
         };
     };
+    events_analytics_export_retrieve: {
+        parameters: {
+            query?: {
+                /** @description Language of the sheet names, headings and labels. */
+                lang?: "en" | "kk" | "ru";
+            };
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this event. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The analytics of the event as an Excel workbook with charts. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                };
+            };
+            /** @description The request was refused; see `error`. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Detail"];
+                };
+            };
+            /** @description The request was refused; see `error`. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description No such object (or not visible to you). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Detail"];
+                };
+            };
+        };
+    };
     events_approve_create: {
         parameters: {
             query?: never;
@@ -7593,13 +7676,13 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Attendee list as CSV. */
+            /** @description Attendee list as an Excel workbook. */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "text/csv": string;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                 };
             };
             /** @description Missing or invalid access token. */

@@ -344,6 +344,59 @@ test('the sales chart, ticket types and reviews show what this organizer sold', 
   expect(errors).toEqual([]);
 });
 
+test('the analytics page charts the sales and downloads them as an Excel report', async ({
+  page,
+  request,
+}) => {
+  test.setTimeout(180_000);
+  const solo = (await createOrganizer(request)).session;
+  const title = uid('Dash report ');
+  const event = await createEvent(request, solo, {
+    title,
+    currency: 'USD',
+    price: '25.00',
+    daysAhead: FAR + 6,
+  });
+  for (let i = 0; i < 2; i++) {
+    await buyMockTicket(request, (await createAttendee(request)).session, event.id);
+  }
+
+  const errors = collectErrors(page);
+  const loaded = page.waitForResponse((r) => r.url().endsWith(`/events/${event.id}/analytics/`));
+  await openSignedIn(page, solo, `/organizer/events/${event.id}/analytics`);
+  await loaded;
+
+  // Daily chart: tickets by default, revenue on request.
+  await expect(page.getByTestId('timeline-chart')).toHaveAttribute('aria-label', /^2 tickets and /);
+  await page.getByTestId('timeline-metric').getByRole('radio', { name: 'Revenue' }).click();
+  await expect(page.getByRole('heading', { name: 'Revenue — last 30 days' })).toBeVisible();
+
+  // Ticket mix: one tier holds all of the revenue; attendance: both sold, none in yet.
+  await expect(page.getByTestId('ticket-mix-item')).toHaveCount(1);
+  await expect(page.getByTestId('ticket-mix-item')).toContainText('General');
+  await expect(page.getByTestId('ticket-mix-item')).toContainText('100%');
+  await expect(page.getByTestId('attendance-item').nth(1)).toContainText('Sold, not arrived');
+  await expect(page.getByTestId('attendance-item').nth(1)).toContainText('2');
+
+  // The report: an .xlsx (a zip) with four sheets and native charts.
+  const download = page.waitForEvent('download');
+  await page.getByTestId('export-report').click();
+  const file = await download;
+  expect(file.suggestedFilename()).toMatch(/-analytics\.xlsx$/);
+  const stream = await file.createReadStream();
+  const chunks: Buffer[] = [];
+  for await (const chunk of stream) chunks.push(chunk as Buffer);
+  const bytes = Buffer.concat(chunks);
+  expect(bytes.subarray(0, 2).toString('latin1')).toBe('PK');
+  // Zip entry names are stored uncompressed: the sheets and charts are listed in clear.
+  const names = bytes.toString('latin1');
+  expect(names).toContain('xl/worksheets/sheet4.xml');
+  expect(names).toContain('xl/charts/chart1.xml');
+  await expect(page.getByTestId('export-report')).toBeEnabled();
+
+  expect(errors).toEqual([]);
+});
+
 test('an organizer with no sales sees an empty chart, and a card whose tiers are still empty', async ({
   page,
   request,
