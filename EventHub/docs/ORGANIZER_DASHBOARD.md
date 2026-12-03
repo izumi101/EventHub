@@ -199,6 +199,46 @@ unlimited) and `remaining` (`quantity` less the tier's active registrations, nev
 `null` = unlimited). The "General" and "Group booking" rows have `null` for both. Tiers are one row
 each, even when two share a name.
 
+The SPA page (`/organizer/events/{id}/analytics`) draws, besides the KPI cards:
+
+- the 30-day timeline as tickets **or** net revenue per day (a radio toggle), with a
+  screen-reader summary on the chart and a "Show as table" fallback with a totals row;
+- **ticket mix**: a donut of each tier's share of the net revenue (of the tickets when the
+  event took no money), the five largest tiers and one "N other types" slice, every figure
+  repeated as text in the legend;
+- **capacity and attendance**: one bar split into checked in, sold but not arrived,
+  awaiting payment (`kpis.pending`) and free places (capacity less the other three); when
+  sold plus pending exceeds the capacity the bar scales to that total and a warning shows.
+
+All three are computed from this one response (`event-analytics/analytics-charts.ts`).
+
+### Analytics report (`GET events/{id}/analytics/export/?lang=en|ru|kk`)
+
+The same numbers as `analytics/` (it calls `event_analytics`, so the file and the page never
+disagree) as an `.xlsx` workbook (`events/analytics_report.py`):
+
+| Sheet | Content | Chart |
+|---|---|---|
+| Summary | event, date and place (business time zone), currency, generation time, every KPI (percentages as fractions) | none |
+| Daily sales | the 30 timeline days: date, tickets, net revenue; `SUM` totals row | tickets as columns + revenue line on a second axis |
+| Ticket types | sold, net revenue, quantity, remaining ("Unlimited" for `null`) | revenue share pie (tickets when no revenue) |
+| Promoters | sold and net revenue per affiliate | horizontal bars |
+
+- Charts are native Excel chart objects that reference the cells, so they follow edits; the
+  totals are formulas.
+- `lang` (default `en`) labels sheets, headings and the "General" / "Group booking" rows;
+  any other value is a `400`. The SPA sends its current UI language.
+- Same permission as `analytics/` (`can_manage_event`). The report holds no personal data,
+  so unlike `export-attendees/` it needs no 2FA step-up.
+- Text from organizers (title, place, tier and promoter names) is written with the
+  formula-injection guard of the attendee export (`exports._safe`).
+- `Content-Disposition` names the file `<title>-analytics.xlsx` (RFC 5987 for non-ASCII
+  titles); `Cache-Control: no-store`.
+
+`export-attendees/` now declares its real media type in OpenAPI (the `.xlsx` workbook it has
+returned since 2026-10, not `text/csv`); oasdiff counts that as a breaking change, so the PR
+carries the `breaking-api` label.
+
 ### Clone: `POST events/{id}/clone/`
 
 The endpoint already existed; the dashboard now uses it. Optional body `{"title": "..."}`
