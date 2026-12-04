@@ -13,6 +13,14 @@
         "build": {
           "builder": "@angular/build:application",
           "options": {
+            "allowedCommonJsDependencies": [
+              "core-js",
+              "html2canvas",
+              "jsqr",
+              "qrcode",
+              "raf",
+              "rgbcolor"
+            ],
             "outputPath": "dist/eventhub-frontend",
             "index": "src/index.html",
             "browser": "src/main.ts",

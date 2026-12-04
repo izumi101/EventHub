@@ -130,4 +130,55 @@ describe('stepUpInterceptor', () => {
     expect(stepUpStatus).toBe(403);
     expect(stepUp.request()).toBeNull();
   });
+
+  describe('file downloads (responseType blob)', () => {
+    const EXPORT = `${API}/events/17/export-attendees/`;
+    const jsonBlob = (body: object) =>
+      new Blob([JSON.stringify(body)], { type: 'application/json' });
+
+    it('reads the step-up 403 from a JSON Blob, opens the dialog and retries', async () => {
+      let file: Blob | undefined;
+      client.get(EXPORT, { responseType: 'blob' }).subscribe((b) => (file = b));
+
+      http.expectOne(EXPORT).flush(jsonBlob(STEP_UP_403.body), STEP_UP_403.init);
+      // The Blob body is read asynchronously before the dialog opens.
+      await vi.waitFor(() => expect(stepUp.request()).toEqual({ methods: ['totp', 'email'] }));
+      verifyInDialog('fresh');
+
+      const retry = http.expectOne(EXPORT);
+      expect(retry.request.headers.get('Authorization')).toBe('Bearer fresh');
+      const xlsx = new Blob(['xlsx'], {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      });
+      retry.flush(xlsx);
+
+      expect(file).toBe(xlsx);
+    });
+
+    it('gives the caller the parsed body for other errors', async () => {
+      let error: HttpErrorResponse | undefined;
+      client
+        .get(EXPORT, { responseType: 'blob' })
+        .subscribe({ error: (e: HttpErrorResponse) => (error = e) });
+
+      http
+        .expectOne(EXPORT)
+        .flush(jsonBlob({ error: 'Unauthorized' }), { status: 403, statusText: 'Forbidden' });
+      await vi.waitFor(() => expect(error?.status).toBe(403));
+      expect(error?.error).toEqual({ error: 'Unauthorized' });
+      expect(stepUp.request()).toBeNull();
+    });
+
+    it('keeps a non-JSON error body as it is', async () => {
+      let error: HttpErrorResponse | undefined;
+      client
+        .get(EXPORT, { responseType: 'blob' })
+        .subscribe({ error: (e: HttpErrorResponse) => (error = e) });
+
+      const html = new Blob(['<h1>Bad gateway</h1>'], { type: 'text/html' });
+      http.expectOne(EXPORT).flush(html, { status: 502, statusText: 'Bad Gateway' });
+      await vi.waitFor(() => expect(error?.status).toBe(502));
+      expect(error?.error).toBe(html);
+    });
+  });
 });

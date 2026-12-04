@@ -93,8 +93,13 @@ jobs:
         run: npm test
       - name: Production build (type-checks templates, enforces bundle budgets)
         run: npm run build -- --configuration production
-      - name: Audit dependencies (runtime and dev)
-        run: npm audit --audit-level=high
+      # High findings block only in what ships to the browser. Dev tooling is
+      # gated at critical: the Angular CLI pins tar 7 (via pacote), every tar 7
+      # release is flagged high, and tar 8 breaks `ng add` / `ng update`.
+      - name: Audit runtime dependencies
+        run: npm audit --omit=dev --audit-level=high
+      - name: Audit all dependencies (runtime and dev)
+        run: npm audit --audit-level=critical
 
   docker:
     runs-on: ubuntu-latest

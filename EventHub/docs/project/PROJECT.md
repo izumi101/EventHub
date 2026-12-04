@@ -47,7 +47,7 @@ Build a web platform where an organizer can publish an event, sell tickets in KZ
 | Diagram | Picture | Source |
 | --- | --- | --- |
 | Use cases (4 actors, 12 use cases) | [use-case-diagram.png](diagrams/use-case-diagram.png) | [use-case-diagram.mmd](diagrams/use-case-diagram.mmd) |
-| Entity-relationship (13 entities with PK / FK) | [er-diagram.png](diagrams/er-diagram.png) | [er-diagram.mmd](diagrams/er-diagram.mmd) |
+| Entity-relationship (11 core tables with PK / FK) | [er-diagram.png](diagrams/er-diagram.png) | [er-diagram.mmd](diagrams/er-diagram.mmd) |
 | Architecture | [architecture.png](diagrams/architecture.png) | [architecture.mmd](diagrams/architecture.mmd) |
 
 The sources are [Mermaid](https://mermaid.js.org/) text; GitHub renders them, and the pictures were rendered from them with Mermaid 11.4.1. The ER diagram shows the core tables; the full schema (49 tables in 7 PostgreSQL schemas) is in [`../DATABASE_SCHEMAS.md`](../DATABASE_SCHEMAS.md).
