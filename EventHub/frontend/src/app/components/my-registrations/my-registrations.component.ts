@@ -152,10 +152,12 @@ import { LanguageService } from '../../i18n/language.service';
                     class="relative h-32 cursor-pointer overflow-hidden"
                     [routerLink]="['/events', reg.event.id]"
                   >
-                    @if (reg.event.image) {
+                    @if (reg.event.cover_thumbnail) {
                       <img
-                        [src]="reg.event.image"
+                        [src]="reg.event.cover_thumbnail"
                         [alt]="reg.event.title"
+                        loading="lazy"
+                        decoding="async"
                         class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                       />
                     } @else {

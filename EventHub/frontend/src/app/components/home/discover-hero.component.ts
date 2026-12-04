@@ -126,8 +126,14 @@ export function pickHeroEvents(pool: Event[], size = HERO_SIZE): Event[] {
                   (keydown)="onThumbKey($event, $index)"
                 >
                   <span class="hero-thumb-media">
-                    @if (ev.image && !failed().has(ev.id)) {
-                      <img [src]="ev.image" alt="" (error)="markFailed(ev.id)" />
+                    @if (ev.cover_thumbnail && !failed().has(ev.id)) {
+                      <img
+                        [src]="ev.cover_thumbnail"
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                        (error)="markFailed(ev.id)"
+                      />
                     } @else {
                       <span class="block w-full h-full" [style.background]="coverOf(ev).background">
                       </span>

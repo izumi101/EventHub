@@ -29,11 +29,12 @@ export const LOW_STOCK = 20;
       [class.event-card-fill]="variant === 'fill'"
     >
       <!-- Media -->
-      @if (event.image && !imageError()) {
+      @if (event.cover_thumbnail && !imageError()) {
         <img
-          [src]="event.image"
+          [src]="event.cover_thumbnail"
           alt=""
           loading="lazy"
+          decoding="async"
           (error)="imageError.set(true)"
           class="event-card-media"
         />

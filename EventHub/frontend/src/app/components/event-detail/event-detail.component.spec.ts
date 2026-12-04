@@ -40,6 +40,8 @@ function event(overrides: Partial<Event> = {}): Event {
     category: { id: 3, name: 'Music', description: '', icon: 'music' },
     organizer: { id: 99, username: 'host', first_name: 'Ann', last_name: 'Lee' },
     image: null,
+    cover_thumbnail: null,
+    images: [],
     price: '5000.00',
     price_from: '5000.00',
     currency: 'KZT',

@@ -71,10 +71,12 @@ import { LanguageService } from '../../i18n/language.service';
                   class="relative h-40 bg-muted overflow-hidden cursor-pointer"
                   [routerLink]="['/events', fav.event.id]"
                 >
-                  @if (fav.event.image) {
+                  @if (fav.event.cover_thumbnail) {
                     <img
-                      [src]="fav.event.image"
+                      [src]="fav.event.cover_thumbnail"
                       [alt]="fav.event.title"
+                      loading="lazy"
+                      decoding="async"
                       class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                     />
                   } @else {

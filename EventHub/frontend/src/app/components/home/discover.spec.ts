@@ -31,6 +31,8 @@ function ev(overrides: Partial<Event> = {}): Event {
     date: '2026-12-11T19:00:00Z',
     category: { id: 3, name: 'Music', description: '', icon: 'music' },
     image: null,
+    cover_thumbnail: null,
+    images: [],
     price: '5000.00',
     price_from: '5000.00',
     currency: 'KZT',
@@ -158,6 +160,27 @@ describe('hero rule', () => {
     expect(el.querySelector('img.hero-img')).toBeNull();
     expect(el.querySelector('.hero-cover-icon')).not.toBeNull();
     expect(el.querySelector('h1')?.textContent).toContain(e.title);
+  });
+
+  it('uses the large photo for the hero and the thumbnail for the small tiles', () => {
+    TestBed.configureTestingModule({
+      imports: [I18nTestingModule],
+      providers: [provideRouter([])],
+    });
+    const fixture = TestBed.createComponent(DiscoverHeroComponent);
+    fixture.componentInstance.events = [
+      ev({ image: '/media/big-1.webp', cover_thumbnail: '/media/small-1.webp' }),
+      ev({ image: '/media/big-2.webp', cover_thumbnail: '/media/small-2.webp' }),
+    ];
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('img.hero-img')?.getAttribute('src')).toBe('/media/big-1.webp');
+    const tiles = Array.from(el.querySelectorAll('.hero-thumb-media img'));
+    expect(tiles.map((t) => t.getAttribute('src'))).toEqual([
+      '/media/small-1.webp',
+      '/media/small-2.webp',
+    ]);
+    expect(tiles[0].getAttribute('loading')).toBe('lazy');
   });
 });
 
