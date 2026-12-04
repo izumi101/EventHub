@@ -8,6 +8,7 @@
 - ``engagement``      — favorites, reviews, notifications
 - ``organizer``       — promo codes, questions, ticket types, staff,
                         webhooks, affiliates, refunds, waitlist overview
+- ``gallery``         — event photo gallery management
 - ``checkin``         — named check-in lists and scan logs
 - ``admin_dashboard`` — platform-wide admin stats
 """
@@ -36,6 +37,7 @@ from .events import (
     MyEventsView,
     RecommendationsView,
 )
+from .gallery import EventImageDetailView, EventImagesReorderView, EventImagesView
 from .organizer import (
     AffiliateClickView,
     AffiliateDetailView,
@@ -78,6 +80,9 @@ __all__ = [
     'EventAffiliatesView',
     'EventCheckInListsView',
     'EventCheckInLogsView',
+    'EventImageDetailView',
+    'EventImagesReorderView',
+    'EventImagesView',
     'EventPromoCodesView',
     'EventQuestionDetailView',
     'EventQuestionsView',
