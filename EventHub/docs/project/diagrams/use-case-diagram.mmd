@@ -1,0 +1,38 @@
+flowchart LR
+    attendee(("Attendee"))
+    organizer(("Organizer"))
+    admin(("Administrator"))
+    gateway(("Payment gateway<br/>Freedom Pay / Stripe"))
+
+    subgraph system["EventHub"]
+        direction TB
+        uc1(["Search and browse events"])
+        uc2(["Buy a ticket / choose a seat"])
+        uc3(["Pay by card or QR code"])
+        uc4(["Get the e-ticket and notifications"])
+        uc5(["Create and edit an event"])
+        uc6(["Manage ticket types, seats, promo codes"])
+        uc7(["Check tickets in by QR"])
+        uc8(["View sales analytics and export to Excel"])
+        uc9(["Refund a ticket"])
+        uc10(["Moderate events"])
+        uc11(["Manage users and platform data"])
+        uc12(["Sign in with two-factor authentication"])
+    end
+
+    attendee --- uc1
+    attendee --- uc2
+    attendee --- uc3
+    attendee --- uc4
+    attendee --- uc12
+    organizer --- uc5
+    organizer --- uc6
+    organizer --- uc7
+    organizer --- uc8
+    organizer --- uc9
+    organizer --- uc12
+    admin --- uc10
+    admin --- uc11
+    admin --- uc12
+    uc3 --- gateway
+    uc9 --- gateway

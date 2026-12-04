@@ -1,0 +1,21 @@
+flowchart TB
+    browser["Browser / phone<br/>Angular SPA"]
+    caddy["Caddy<br/>HTTPS edge (production)"]
+    nginx["nginx<br/>serves the SPA, proxies /api and /ws"]
+    api["Django REST API + Channels<br/>gunicorn + uvicorn (ASGI)"]
+    worker["Worker<br/>job queue: emails, reminders, webhooks"]
+    pg[("PostgreSQL 16 + pgvector<br/>schema per domain")]
+    redis[("Redis 7<br/>WebSocket groups, throttling")]
+    pay["Payment providers<br/>Freedom Pay (QR), Stripe"]
+    smtp["SMTP<br/>email"]
+
+    browser -- "HTTPS" --> caddy --> nginx
+    nginx -- "REST /api/v1" --> api
+    nginx -- "WebSocket /ws (seat map)" --> api
+    api -- "SQL (least-privilege role)" --> pg
+    api --> redis
+    api -- "checkout, refunds" --> pay
+    pay -- "signed webhooks" --> api
+    api -- "enqueue in the same transaction" --> pg
+    worker -- "SELECT … FOR UPDATE SKIP LOCKED" --> pg
+    worker --> smtp
