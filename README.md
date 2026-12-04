@@ -1,227 +1,104 @@
 # EventHub
 
-Полнофункциональная платформа для организации и продажи билетов на мероприятия. Backend на Django REST Framework, frontend на Angular, PostgreSQL с pgvector для семантического поиска, Redis для realtime-обновлений мест.
-
-Организаторы создают события, настраивают карты мест и типы билетов, принимают оплату через Stripe и проверяют билеты на входе по QR-коду. Посетители ищут события, бронируют места и оплачивают билеты онлайн.
-
-## Возможности
-
-- **Аккаунты и роли** — регистрация, JWT-аутентификация, роли администратора/организатора/посетителя, восстановление пароля и подтверждение email.
-- **События** — создание и модерация событий, категории, полнотекстовый и семантический поиск (pgvector + sentence-transformers), SEO-поля.
-- **Билеты и брони** — несколько типов билетов, промокоды, донат-опционы, лист ожидания, групповые бронирования.
-- **Карта мест** — интерактивный выбор мест с удержанием (hold) и обновлением в реальном времени через WebSocket (Django Channels).
-- **Оплата** — Stripe Checkout, вебхуки, возвраты (refunds), партнёрские (affiliate) ссылки.
-- **Check-in** — генерация и сканирование QR-билетов, списки check-in, история сканирований.
-- **Аналитика и уведомления** — дашборд организатора, экспорт данных, email/websocket-уведомления, отзывы и избранное.
-- **Бизнес-правила** — организатор не может купить билет на собственное событие; посетитель не может отменить подтверждённую бронь напрямую; выбор места сохраняется при навигации между страницами.
-
-## Стек
-
-| Слой | Технологии |
+| | |
 | --- | --- |
-| Backend | Django 5, Django REST Framework, Simple JWT, Django Channels (WebSocket), Gunicorn + Uvicorn |
-| База данных | PostgreSQL 16 + pgvector, Redis 7 |
-| Оплата | Stripe (Checkout, Webhooks) |
-| Поиск | sentence-transformers, pgvector |
-| Frontend | Angular 21 (standalone components), RxJS, Tailwind CSS |
-| Инфраструктура | Docker Compose, Nginx, Unleash — feature flags (опционально, `docs/FEATURE_FLAGS.md`), Prometheus + Grafana (опционально) |
+| Course | INFT3107 Basics of Information Systems |
+| Lecture time | Friday, 09:00–12:00 |
+| Team number | 14 |
+| Project name | EventHub — event ticketing and organizer platform |
+| Live demo | <https://eventhubnow.tech/> |
 
-## Структура проекта
+## Team
 
-```text
-EventHub/
-├── backend/                 # Django REST API
-│   ├── accounts/             # пользователи, профили, аутентификация
-│   ├── events/                # события, брони, карты мест, поиск, аналитика
-│   ├── bookings/               # групповые бронирования
-│   ├── payments/               # Stripe-интеграция
-│   ├── featureflags/           # feature flags (Unleash) с безопасными значениями по умолчанию
-│   └── eventhub_backend/        # настройки Django-проекта
-├── frontend/                 # Angular SPA
-│   └── src/app/
-│       ├── components/         # страницы и виджеты
-│       ├── services/            # HTTP- и WebSocket-клиенты
-│       ├── guards/, interceptors/
-│       └── layout/              # сайдбар, топбар, каркас приложения
-├── monitoring/                # конфигурация Prometheus и Grafana
-├── docs/                      # технические спецификации фич
-├── docker-compose.yml
-└── postman_collection.json    # коллекция запросов к API
-```
+| Student ID | GitHub username | Contribution |
+| --- | --- | --- |
+| 24B031934 | [izumi101](https://github.com/izumi101) | Team lead. Backend, frontend and database integration; payment layer with Freedom Pay QR; email notifications; production deployment; organizer dashboard and analytics; Excel analytics report; CI and code quality |
+| 24B031945 | — | Payment QR integration; two-factor authentication by email, password reset and tickets (backend) |
+| 24B031939 | — | Payment frontend and test report; two-factor authentication by email, password reset and tickets (frontend) |
+| 24B032100 | — | Payment backend tests and test report; authentication tests; kk / ru / en languages |
+| 24B030284 | — | API and PostgreSQL roles; SQL checks on real data |
 
-## Быстрый старт
+Contributions follow the team's weekly task sheet. Commits and pull requests: [history](https://github.com/izumi101/EventHub/commits/main), [merged PRs](https://github.com/izumi101/EventHub/pulls?q=is%3Apr+is%3Amerged).
 
-Требуется Docker и Docker Compose.
+## What the system does
+
+EventHub lets people find events and buy tickets, and lets organizers sell tickets and run the event day.
+
+- **Attendees** search the catalog, pick a ticket type or a seat on a live seat map, pay by card or by QR code, and get an e-ticket with a QR code by email.
+- **Organizers** create events, set ticket types, seat maps, promo codes and questions, see sales on a dashboard, download an Excel analytics report and check tickets in at the door with a phone camera.
+- **Administrators** moderate events before they are published and manage the platform in the admin panel.
+
+| Part | Technology |
+| --- | --- |
+| Backend | Python 3.12, Django 5.2, Django REST Framework, Channels (WebSocket), gunicorn + uvicorn |
+| Frontend | Angular 21 (standalone components, signals), Tailwind CSS, Transloco (i18n) |
+| Database | PostgreSQL 16 with pgvector; one schema per domain; least-privilege roles |
+| Cache, realtime | Redis 7 |
+| Payments | Freedom Pay (KZT, QR) through a provider layer, Stripe, a mock provider for development |
+| Infrastructure | Docker Compose, nginx, Caddy (HTTPS in production), GitHub Actions CI |
+
+## Repository layout
+
+| End-term item | Where it is |
+| --- | --- |
+| Source code (`src`) | [`EventHub/backend/`](EventHub/backend/) (Django API), [`EventHub/frontend/`](EventHub/frontend/) (Angular SPA), [`EventHub/fpay-emulator/`](EventHub/fpay-emulator/) (payment gateway emulator) |
+| Demo data (`seed`) | `seed_data` and `seed_demo_kz` commands in [`EventHub/backend/events/management/commands/`](EventHub/backend/events/management/commands/); data in [`demo_kz_data.py`](EventHub/backend/events/demo_kz_data.py) |
+| Environment template | [`EventHub/.env.example`](EventHub/.env.example) (no real secrets) |
+| Project documents | [`EventHub/docs/`](EventHub/docs/): aim, objectives, competitors, SWOT, use-case and ER diagrams in [`docs/project/`](EventHub/docs/project/) |
+| AI use | [`AI_USAGE.md`](AI_USAGE.md) |
+| API contract | [`EventHub/backend/openapi.yaml`](EventHub/backend/openapi.yaml), Swagger UI at `/api/v1/docs/` |
+
+## How to run
+
+You need Docker Desktop (or Docker Engine with Compose v2) and Git. The first build downloads PyTorch for semantic search and takes about 10 minutes.
 
 ```bash
-cd EventHub
-cp .env.example .env      # режим разработки: DEBUG, демо-данные, тестовая оплата
+git clone https://github.com/izumi101/EventHub.git
+cd EventHub/EventHub
+cp .env.example .env
 docker compose up --build
 ```
 
-Без `.env` compose не запустится: значения по умолчанию в `docker-compose.yml` рассчитаны на сервер (DEBUG выключен, демо-данных и фиктивной оплаты нет, секреты обязательны).
+`.env.example` is a development setup: debug mode, demo data and test payments, no real secrets. To build faster without semantic search, set `INSTALL_SEMANTIC_SEARCH=0` in `.env`.
 
-После запуска:
-
-- Frontend: http://localhost:4200 и https://localhost (self-signed сертификат)
-- Backend API: http://localhost:8000/api/ (порт открыт только на localhost)
-- Django admin: http://localhost:8000/admin/
-- PostgreSQL (для DataGrip/DBeaver): localhost:5433
-
-Тестовые аккаунты (создаются, когда `DJANGO_SEED_DATA=1` и `DJANGO_DEBUG=1`):
-
-```text
-organizer / password123
-attendee / password123
-admin / <пароль из DJANGO_SEED_ADMIN_PASSWORD или из лога backend при первом запуске>
-```
-
-`STRIPE_MOCK_MODE=1` (только вместе с `DJANGO_DEBUG=1`) подтверждает оплату без списания денег. Для настоящего Stripe укажите тестовые ключи и `STRIPE_MOCK_MODE=0`.
-
-### HTTPS и камера на телефоне
-
-Сканер QR использует камеру, а браузеры дают к ней доступ только по HTTPS. Положите сертификат в `EventHub/frontend/certs/server.crt` и `server.key` (например, `mkcert localhost 192.168.0.10`). Если папка пустая, контейнер сам создаст self-signed сертификат для `localhost`. Ключи монтируются в контейнер, в образ они не попадают. Чтобы открыть приложение с телефона, добавьте IP компьютера в `DJANGO_ALLOWED_HOSTS`, `DJANGO_CORS_ALLOWED_ORIGINS` и `DJANGO_CSRF_TRUSTED_ORIGINS` в `.env`.
-
-### Фоновые задачи
-
-Сервис `worker` (`python manage.py run_worker`) выполняет очередь задач и раз в минуту — обслуживание: освобождает места с истёкшим удержанием, закрывает просроченные групповые брони, двигает лист ожидания и переводит прошедшие события в `completed`. GET-запросы в базу не пишут.
-
-Письма, вебхуки и индексация для семантического поиска не выполняются внутри запроса: они записываются в таблицу `jobs_job` в той же транзакции, что и бизнес-изменение (transactional outbox). Если транзакция откатилась, письма не будет; если SMTP или сервер вебхука недоступен, задача повторится с растущей паузой (30 с … 1 ч, 3–6 попыток в зависимости от типа). Задачи, которые так и не выполнились, видны в Django admin → Jobs, оттуда их можно перезапустить действием «Retry». Несколько воркеров можно запускать параллельно: задачи забираются через `SELECT … FOR UPDATE SKIP LOCKED`.
-
-Без воркера (например, при локальном запуске) задайте `JOBS_RUN_INLINE=1`: задачи будут выполняться сразу после коммита запроса.
-
-### Облегчённый образ без семантического поиска
-
-Образ ставит CPU-сборку PyTorch (без CUDA) и заранее скачивает модель, поэтому семантический поиск работает без доступа в интернет. Если он не нужен, поиск работает по ключевым словам, а образ собирается заметно быстрее — задайте в `.env`:
-
-```bash
-INSTALL_SEMANTIC_SEARCH=0
-docker compose build backend worker
-```
-
-Остановить контейнеры:
-
-```bash
-docker compose down
-```
-
-Остановить и удалить том с базой данных (чистый старт):
-
-```bash
-docker compose down -v
-```
-
-## Локальная разработка без Docker
-
-Нужны PostgreSQL 16 с расширением pgvector и Redis.
-
-```bash
-# Backend
-cd EventHub/backend
-python -m venv venv && source venv/bin/activate
-pip install -r requirements.lock                 # + requirements-search.lock для семантического поиска
-export DJANGO_DEBUG=1 STRIPE_MOCK_MODE=1
-python manage.py migrate
-python manage.py seed_data --noinput
-uvicorn eventhub_backend.asgi:application --reload --port 8000   # HTTP + WebSocket, перезапуск при изменениях
-python manage.py run_worker                      # в отдельном терминале (или JOBS_RUN_INLINE=1)
-
-# Frontend (dev-сервер проксирует /api, /ws и /media на backend)
-cd EventHub/frontend
-npm ci
-npm start
-```
-
-## Тесты и проверки
-
-```bash
-cd EventHub/backend
-python manage.py test        # нужен PostgreSQL: часть тестов проверяет настоящие транзакции и гонки
-ruff format --check . && ruff check .   # правила — в pyproject.toml
-
-cd EventHub/frontend
-npm test                     # unit-тесты (Vitest)
-npm run build                # сборка в strict-режиме TypeScript с проверкой шаблонов и бюджетов бандла
-npm audit                    # и runtime-, и dev-зависимости
-
-# End-to-end тесты (Playwright) против запущенного стека: docker compose up
-npx playwright install chromium
-E2E_BASE_URL=http://localhost:4200 npx playwright test
-```
-
-E2E-тесты проверяют покупку билета (с mock-оплатой), CSP на реальной сборке, WebSocket карты мест через nginx и то, что письмо с кодом уходит через очередь, а не из запроса. Для них нужны демо-данные и mock-оплата из `.env.example`.
-
-Те же проверки запускает GitHub Actions (`.github/workflows/ci.yml`) на каждый push и pull request; задача `e2e` поднимает весь `docker compose` и прогоняет Playwright, `search-image` собирает полный образ с PyTorch и проверяет модель без сети.
-
-Зависимости Python зафиксированы в `requirements.lock` и `requirements-search.lock`. Диапазоны версий задаются в `requirements*.txt`, lock-файлы пересобираются командой из их заголовка (`uv pip compile …`).
-
-## Переменные окружения
-
-Скопируйте `EventHub/.env.example` в `EventHub/.env` и при необходимости отредактируйте:
-
-```bash
-cp EventHub/.env.example EventHub/.env
-```
-
-| Переменная | Назначение |
+| Address | What |
 | --- | --- |
-| `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | параметры PostgreSQL |
-| `POSTGRES_HOST_PORT` | локальный порт для подключения к БД, по умолчанию `5433` |
-| `DJANGO_SECRET_KEY` | секретный ключ Django — обязательно заменить перед реальным деплоем |
-| `DJANGO_DEBUG` | `1` для разработки, `0` для продакшена |
-| `DJANGO_ALLOWED_HOSTS`, `DJANGO_CORS_ALLOWED_ORIGINS`, `DJANGO_CSRF_TRUSTED_ORIGINS` | списки доверенных хостов/источников |
-| `DJANGO_SEED_DATA` | `1` — демо-данные при старте (работает только с `DJANGO_DEBUG=1`) |
-| `DJANGO_SEED_ADMIN_PASSWORD` | пароль демо-админа; если пусто, генерируется и печатается в лог |
-| `FRONTEND_URL` | используется для редиректов после оплаты |
-| `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY`, `STRIPE_WEBHOOK_SECRET` | ключи Stripe; при `DJANGO_DEBUG=0` обязательны |
-| `STRIPE_MOCK_MODE` | `1` — оплата без Stripe (только для разработки, только с `DJANGO_DEBUG=1`) |
-| `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL` | SMTP для кодов подтверждения; при `DJANGO_DEBUG=0` обязательны |
-| `JOBS_RUN_INLINE` | `1` — выполнять фоновые задачи сразу после запроса, без воркера (только для локальной разработки) |
-| `WEB_CONCURRENCY` | число процессов backend (gunicorn + uvicorn) в контейнере, по умолчанию `2` |
-| `INSTALL_SEMANTIC_SEARCH` | `0` — собрать backend без PyTorch и семантического поиска (по умолчанию `1`) |
-| `DJANGO_NUM_PROXIES` | сколько прокси стоит перед Django (по умолчанию `1` — nginx); нужно для корректного rate limiting |
-| `GRAFANA_ADMIN_PASSWORD` | пароль Grafana для `docker-compose.monitoring.yml` (обязателен) |
+| <http://localhost:4200> | the web app |
+| <http://localhost:8000/api/v1/docs/> | API documentation (Swagger UI) |
+| <http://localhost:8000/admin/> | Django admin panel |
+| <http://localhost:18080> | Freedom Pay emulator (test cards for QR payments) |
 
-## API
+Demo accounts (created on the first start, local development only):
 
-API версионирован: актуальная версия — **`/api/v1/`**. Контракт описан схемой OpenAPI, которая генерируется из кода:
+| Role | Login | Password |
+| --- | --- | --- |
+| Attendee | `attendee` | `password123` |
+| Organizer | `organizer` | `password123` (sets up two-factor authentication at the first sign-in) |
+| Administrator | `admin` | the value of `DJANGO_SEED_ADMIN_PASSWORD` in `.env`, or the password printed in the backend log at the first start |
 
-- интерактивная документация — `/api/v1/docs/` (Swagger UI, работает и через nginx со строгим CSP);
-- схема — `/api/v1/schema/` и файл [`EventHub/backend/openapi.yaml`](EventHub/backend/openapi.yaml) в репозитории. Для Postman достаточно импортировать её: получится полная коллекция. В [`EventHub/postman_collection.json`](EventHub/postman_collection.json) лежат только основные сценарии.
+More demo data (Kazakhstan events, buyers, payments, reviews): `docker compose exec backend python manage.py seed_demo_kz`.
 
-Основные группы:
+Stop the stack with `docker compose down`; add `-v` to delete the database too.
 
-- `/api/v1/auth/` — регистрация, логин, профиль, обновление токена.
-- `/api/v1/events/` — CRUD событий, категории, поиск, регистрации.
-- `/api/v1/payments/` — Stripe checkout, проверка статуса оплаты, возвраты.
-- `/api/v1/bookings/` — групповые брони; организатор видит брони события (`/api/v1/bookings/event/<id>/`) и может вернуть деньги за бронь (`POST /api/v1/bookings/<id>/refund/`).
-- `/ws/seats/<id>/` — обновления карты мест. JWT передаётся не в URL, а в подпротоколе: `new WebSocket(url, ['eventhub.jwt', accessToken])`.
+### Tests
 
-Ошибки бизнес-правил приходят как `{"error": "<текст для человека>"}`; там, где клиенту нужно ветвиться, добавлен стабильный `code` (например, `QUEUE_REQUIRED` — сначала встаньте в очередь ожидания).
+```bash
+docker compose exec backend python manage.py test   # backend: 867 tests
+cd frontend && npm ci && npm test                     # frontend: 688 unit tests
+npx playwright install chromium && E2E_BASE_URL=http://localhost:4200 npx playwright test   # end-to-end
+```
 
-**Старые адреса без версии** (`/api/events/` и т. д.) пока работают, но отвечают заголовками `Deprecation`, `Sunset` (дата отключения) и `Link` на адрес в `/api/v1/`. Неизменными остаются только адреса, зарегистрированные во внешних системах: вебхук Stripe `/api/payments/webhook/` и `/api/health/`.
+GitHub Actions runs the same checks, plus linters, OpenAPI drift and secret scanning, on every pull request.
 
-**Как меняется контракт:**
+## Demo components
 
-1. После изменения API пересоберите схему и типы фронта:
-   ```bash
-   cd EventHub/backend  && python manage.py spectacular --file openapi.yaml --validate --fail-on-warn
-   cd EventHub/frontend && npm run api:types
-   ```
-   Фронт использует типы, сгенерированные из схемы (`src/app/api/openapi.ts`, псевдонимы — в `src/app/models/models.ts`), поэтому расхождение с бэкендом становится ошибкой компиляции.
-2. CI проверяет, что схема и типы закоммичены в актуальном виде.
-3. В каждом PR job `API contract` публикует список изменений API, а **ломающие изменения v1 блокируются**, пока на PR нет метки `breaking-api`. Ломать v1 без необходимости нельзя: новое добавляется совместимо, а несовместимое — в следующей версии.
+| Component | Status | What is done |
+| --- | --- | --- |
+| 5+ functions | Works | Event catalog and event pages; ticket purchase with ticket types, promo codes and a live seat map; payments by card and by Freedom Pay QR, refunds; QR check-in at the door; organizer dashboard with a sales chart and an Excel analytics report; email notifications and reminders; two-factor authentication; waitlist and group bookings |
+| Multi-language | Works | Kazakh, Russian and English UI (switcher in the header, 1,000+ keys); emails in the user's language |
+| Search | Works | Keyword search over title, description and location with category, free, online, location and upcoming filters and sorting; semantic search on pgvector + sentence-transformers, falling back to keywords |
+| Admin panel | Works | In-app admin dashboard (platform revenue, moderation queue for new events) and the Django admin for all data |
 
-Технические спецификации отдельных фич — в [`EventHub/docs/`](EventHub/docs/).
+## Documentation
 
-## Перед продакшн-деплоем
-
-При `DJANGO_DEBUG=0` backend сам откажется стартовать без ключей Stripe, SMTP и явного `DJANGO_ALLOWED_HOSTS`. Кроме этого:
-
-- Сгенерировать новый `DJANGO_SECRET_KEY`.
-- Задать точные списки `DJANGO_ALLOWED_HOSTS`, CORS и CSRF origins под реальный домен.
-- Не публиковать порт 8000: снаружи должен быть доступен только nginx.
-- Поставить настоящий TLS-сертификат и включить HSTS (строка закомментирована в `frontend/nginx-security-headers.conf`).
-- Использовать managed PostgreSQL или защищённый Docker-инстанс.
-- Хранить продовые ключи Stripe в секретах деплоя, не в Git.
-- Миграция `accounts.0006` создаёт уникальный индекс по `lower(email)`. Если в базе уже есть аккаунты с одинаковым email, она остановится и выведет их список — объедините или переименуйте эти аккаунты и запустите `migrate` снова.
+Feature specifications, runbooks and reports are in [`EventHub/docs/`](EventHub/docs/), for example [`DEPLOY.md`](EventHub/docs/DEPLOY.md), [`ORGANIZER_DASHBOARD.md`](EventHub/docs/ORGANIZER_DASHBOARD.md), [`NOTIFICATIONS.md`](EventHub/docs/NOTIFICATIONS.md), [`SECURITY_2FA.md`](EventHub/docs/SECURITY_2FA.md), [`DATABASE_SCHEMAS.md`](EventHub/docs/DATABASE_SCHEMAS.md) and [`TEST_REPORT.md`](EventHub/docs/TEST_REPORT.md).
