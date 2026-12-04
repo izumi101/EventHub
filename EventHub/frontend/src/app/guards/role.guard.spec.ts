@@ -25,9 +25,8 @@ function run(role: 'admin' | 'organizer', user: object | null): boolean | UrlTre
   }
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({ providers: [provideRouter([]), provideHttpClient()] });
-  return TestBed.runInInjectionContext(() =>
-    roleGuard(role)(...snapshots('/target')),
-  ) as boolean | UrlTree;
+  return TestBed.runInInjectionContext(() => roleGuard(role)(...snapshots('/target'))) as
+    boolean | UrlTree;
 }
 
 const asUrl = (r: boolean | UrlTree) => TestBed.inject(Router).serializeUrl(r as UrlTree);
@@ -66,9 +65,8 @@ describe('/my-events route', () => {
     TestBed.configureTestingModule({ providers: [provideRouter([]), provideHttpClient()] });
     const route = routes.find((r) => r.path === 'my-events');
     const guard = route?.canActivate?.[0] as ReturnType<typeof roleGuard>;
-    return TestBed.runInInjectionContext(() =>
-      guard(...snapshots('/my-events')),
-    ) as boolean | UrlTree;
+    return TestBed.runInInjectionContext(() => guard(...snapshots('/my-events'))) as
+      boolean | UrlTree;
   }
 
   it('redirects attendees to Discover and lets organizers in', () => {
