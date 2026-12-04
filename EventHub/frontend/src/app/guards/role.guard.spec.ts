@@ -10,6 +10,13 @@ import {
 import { roleGuard } from './role.guard';
 import { routes } from '../app.routes';
 
+/** Router snapshots for calling a guard directly; the guards read only `state.url`. */
+function snapshots(url: string): [ActivatedRouteSnapshot, RouterStateSnapshot] {
+  const route = Object.create(ActivatedRouteSnapshot.prototype) as ActivatedRouteSnapshot;
+  const state = Object.create(RouterStateSnapshot.prototype) as RouterStateSnapshot;
+  return [route, Object.assign(state, { url })];
+}
+
 function run(role: 'admin' | 'organizer', user: object | null): boolean | UrlTree {
   localStorage.clear();
   if (user) {
@@ -19,7 +26,7 @@ function run(role: 'admin' | 'organizer', user: object | null): boolean | UrlTre
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({ providers: [provideRouter([]), provideHttpClient()] });
   return TestBed.runInInjectionContext(() =>
-    roleGuard(role)({} as ActivatedRouteSnapshot, { url: '/target' } as RouterStateSnapshot),
+    roleGuard(role)(...snapshots('/target')),
   ) as boolean | UrlTree;
 }
 
@@ -60,7 +67,7 @@ describe('/my-events route', () => {
     const route = routes.find((r) => r.path === 'my-events');
     const guard = route?.canActivate?.[0] as ReturnType<typeof roleGuard>;
     return TestBed.runInInjectionContext(() =>
-      guard({} as ActivatedRouteSnapshot, { url: '/my-events' } as RouterStateSnapshot),
+      guard(...snapshots('/my-events')),
     ) as boolean | UrlTree;
   }
 
