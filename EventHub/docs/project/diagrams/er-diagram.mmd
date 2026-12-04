@@ -1,5 +1,9 @@
+---
+config:
+  er:
+    layoutDirection: TB
+---
 erDiagram
-    USER ||--|| USER_PROFILE : has
     USER ||--o{ EVENT : organizes
     CATEGORY ||--o{ EVENT : groups
     EVENT ||--o{ TICKET_TYPE : offers
@@ -11,30 +15,20 @@ erDiagram
     EVENT_SEAT |o--o| REGISTRATION : "seat of"
     REGISTRATION ||--o| PAYMENT : "paid by"
     PAYMENT ||--o{ REFUND : "refunded by"
-    USER ||--o{ BOOKING : "books for a group"
+    USER ||--o{ BOOKING : "group booking"
     EVENT ||--o{ BOOKING : receives
     BOOKING ||--o| PAYMENT : "paid by"
     BOOKING ||--o{ BOOKING_SEAT : holds
     EVENT_SEAT ||--o| BOOKING_SEAT : "taken as"
-    USER ||--o{ REVIEW : writes
-    EVENT ||--o{ REVIEW : receives
 
     USER {
         int id PK
         string username
         string email
-        bool is_superuser
-    }
-    USER_PROFILE {
-        int id PK
-        int user_id FK
-        string role "attendee | organizer"
-        string phone
     }
     CATEGORY {
         int id PK
         string name
-        string description
     }
     EVENT {
         int id PK
@@ -42,30 +36,23 @@ erDiagram
         int category_id FK
         string title
         datetime date
-        string location
-        int max_participants
         string status
-        string currency
     }
     TICKET_TYPE {
         int id PK
         int event_id FK
         string name
         decimal price
-        int quantity
     }
     SEAT_MAP {
         int id PK
         int event_id FK
-        int rows
-        int cols
     }
     EVENT_SEAT {
         int id PK
         int seat_map_id FK
         int row
         int col
-        string price_zone
     }
     REGISTRATION {
         int id PK
@@ -74,43 +61,27 @@ erDiagram
         int ticket_type_id FK
         int seat_id FK
         string status
-        uuid ticket_uuid
-        bool is_checked_in
     }
     PAYMENT {
         int id PK
         int registration_id FK
         uuid booking_id FK
-        string provider
         decimal amount
-        string currency
         string status
-        datetime paid_at
     }
     REFUND {
         uuid id PK
         int payment_id FK
         decimal amount
-        string status
     }
     BOOKING {
         uuid id PK
         int owner_id FK
         int event_id FK
         string status
-        decimal amount_paid
     }
     BOOKING_SEAT {
         int id PK
         uuid booking_id FK
         int seat_id FK
-        decimal price
-        bool is_checked_in
-    }
-    REVIEW {
-        int id PK
-        int user_id FK
-        int event_id FK
-        int rating
-        string comment
     }
