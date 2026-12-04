@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpEvent, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import {
   type AcceptsNumericDecimals,
@@ -11,6 +11,8 @@ import {
   Event,
   EventActionResponse,
   EventAttendee,
+  EventImage,
+  EventImagePatch,
   EventFormPayload,
   EventStatsResponse,
   PaginatedResponse,
@@ -86,6 +88,38 @@ export class EventService {
 
   deleteEvent(id: number): Observable<EventActionResponse> {
     return this.http.delete<EventActionResponse>(`${this.apiUrl}/events/${id}/`);
+  }
+
+  // ── Event photo gallery (managers only) ──
+
+  listEventImages(eventId: number): Observable<EventImage[]> {
+    return this.http.get<EventImage[]>(`${this.apiUrl}/events/${eventId}/images/`);
+  }
+
+  /** Upload one photo; emits progress events, then the created image (`HttpEventType.Response`). */
+  uploadEventImage(eventId: number, file: File, altText = ''): Observable<HttpEvent<EventImage>> {
+    const body = new FormData();
+    body.append('image', file);
+    if (altText) body.append('alt_text', altText);
+    return this.http.post<EventImage>(`${this.apiUrl}/events/${eventId}/images/`, body, {
+      reportProgress: true,
+      observe: 'events',
+    });
+  }
+
+  updateEventImage(eventId: number, id: number, patch: EventImagePatch): Observable<EventImage> {
+    return this.http.patch<EventImage>(`${this.apiUrl}/events/${eventId}/images/${id}/`, patch);
+  }
+
+  deleteEventImage(eventId: number, id: number): Observable<null> {
+    return this.http.delete<null>(`${this.apiUrl}/events/${eventId}/images/${id}/`);
+  }
+
+  /** `ids` must be every photo id of the event, in the new order. */
+  reorderEventImages(eventId: number, ids: number[]): Observable<EventImage[]> {
+    return this.http.post<EventImage[]>(`${this.apiUrl}/events/${eventId}/images/reorder/`, {
+      ids,
+    });
   }
 
   registerForEvent(

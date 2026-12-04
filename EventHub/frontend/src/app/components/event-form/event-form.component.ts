@@ -1,17 +1,18 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject, viewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, ActivatedRoute, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { EventService } from '../../services/event.service';
-import { Category, EventFormPayload } from '../../models/models';
+import { Category, EventFormPayload, EventImage } from '../../models/models';
 import { apiErrorBody } from '../../api/api-error';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LanguageService } from '../../i18n/language.service';
+import { EventGalleryEditorComponent } from '../event-gallery/event-gallery-editor.component';
 
 @Component({
   selector: 'app-event-form',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule, TranslocoPipe],
+  imports: [CommonModule, RouterModule, FormsModule, TranslocoPipe, EventGalleryEditorComponent],
   template: `
     <div class="page-root">
       <div class="container max-w-2xl py-8">
@@ -66,42 +67,6 @@ import { LanguageService } from '../../i18n/language.service';
                 ></textarea>
               </div>
 
-              <!-- Cover image -->
-              <div>
-                <label for="cover-image" class="block text-sm font-medium text-foreground mb-1.5">
-                  {{ 'eventForm.coverImage' | transloco }}
-                  <span class="text-muted-foreground font-normal">{{
-                    'eventForm.optionalUpToMb' | transloco
-                  }}</span>
-                </label>
-                @if (imagePreview) {
-                  <div
-                    class="relative rounded-lg overflow-hidden border border-border mb-2"
-                    style="aspect-ratio:16/7"
-                  >
-                    <img
-                      [src]="imagePreview"
-                      [alt]="'eventForm.eventCoverPreview' | transloco"
-                      class="w-full h-full object-cover"
-                    />
-                    <button
-                      type="button"
-                      (click)="clearImage()"
-                      class="absolute top-2 right-2 btn btn-sm bg-black/60 text-white border-transparent hover:bg-black/80"
-                    >
-                      {{ 'common.remove' | transloco }}
-                    </button>
-                  </div>
-                }
-                <input
-                  id="cover-image"
-                  type="file"
-                  accept="image/*"
-                  (change)="onImageSelected($event)"
-                  class="block w-full text-sm text-muted-foreground file:mr-3 file:rounded-lg file:border-0 file:bg-muted file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-foreground file:cursor-pointer hover:file:bg-muted/70"
-                />
-              </div>
-
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label for="category" class="block text-sm font-medium text-foreground mb-1.5">
@@ -140,6 +105,13 @@ import { LanguageService } from '../../i18n/language.service';
                   />
                 </div>
               </div>
+            </div>
+
+            <!-- Photos -->
+            <div class="p-5">
+              @if (!editMode || photosLoaded) {
+                <app-event-gallery-editor [eventId]="eventId" [images]="photos" />
+              }
             </div>
 
             <!-- Date & price -->
@@ -438,17 +410,32 @@ import { LanguageService } from '../../i18n/language.service';
               }
 
               <div class="flex items-center gap-3">
-                <button type="submit" [disabled]="submitting" class="btn btn-primary">
-                  @if (submitting) {
-                    <span class="spinner spinner-sm"></span>
-                    {{ 'common.saving' | transloco }}
-                  } @else {
-                    {{ (editMode ? 'eventForm.saveChanges' : 'dashboard.createEvent') | transloco }}
+                @if (createdId === null || submitting) {
+                  <button
+                    type="submit"
+                    [disabled]="submitting || (gallery()?.busy() ?? false)"
+                    class="btn btn-primary"
+                  >
+                    @if (submitting) {
+                      <span class="spinner spinner-sm"></span>
+                      {{ 'common.saving' | transloco }}
+                    } @else {
+                      {{
+                        (editMode ? 'eventForm.saveChanges' : 'dashboard.createEvent') | transloco
+                      }}
+                    }
+                  </button>
+                  @if (createdId === null) {
+                    <a routerLink="/" class="btn btn-ghost text-muted-foreground">{{
+                      'common.cancel' | transloco
+                    }}</a>
                   }
-                </button>
-                <a routerLink="/" class="btn btn-ghost text-muted-foreground">{{
-                  'common.cancel' | transloco
-                }}</a>
+                } @else {
+                  <!-- The event exists but some photos failed: never create it twice. -->
+                  <a [routerLink]="['/events', createdId]" class="btn btn-primary">{{
+                    'eventForm.photosOpenEvent' | transloco
+                  }}</a>
+                }
               </div>
             </div>
           </div>
@@ -491,9 +478,19 @@ export class EventFormComponent implements OnInit {
   error = '';
   success = '';
 
-  imageFile: File | null = null;
-  imagePreview: string | null = null;
-  imageCleared = false;
+  /** The event's gallery, once loaded (edit mode); the photo editor starts from it. */
+  photos: EventImage[] = [];
+  photosLoaded = false;
+  /** Set once the create request succeeded: the form must not create a second event. */
+  createdId: number | null = null;
+  readonly gallery = viewChild(EventGalleryEditorComponent);
+  private destroyed = false;
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => {
+      this.destroyed = true;
+    });
+  }
 
   ngOnInit(): void {
     this.eventService.getCategories().subscribe({
@@ -531,38 +528,14 @@ export class EventFormComponent implements OnInit {
             seo_title: ev.seo_title,
             seo_description: ev.seo_description,
           };
-          this.imagePreview = ev.image;
+          this.photos = ev.images;
+          this.photosLoaded = true;
         },
         error: () => {
           this.error = this.i18n.t('eventForm.failedToLoadEvent');
         },
       });
     }
-  }
-
-  onImageSelected(evt: Event): void {
-    const input = evt.target as HTMLInputElement;
-    const file = input.files?.[0];
-    if (!file) return;
-    if (file.size > 5 * 1024 * 1024) {
-      this.error = this.i18n.t('eventForm.imageMustBeUnder');
-      input.value = '';
-      return;
-    }
-    this.error = '';
-    this.imageFile = file;
-    this.imageCleared = false;
-    const reader = new FileReader();
-    reader.onload = () => {
-      this.imagePreview = reader.result as string;
-    };
-    reader.readAsDataURL(file);
-  }
-
-  clearImage(): void {
-    this.imageFile = null;
-    this.imagePreview = null;
-    this.imageCleared = true;
   }
 
   onSubmit(): void {
@@ -634,30 +607,20 @@ export class EventFormComponent implements OnInit {
       payload.online_link = this.formData.online_link;
     }
 
-    // A cover image upload switches the request to multipart form-data.
-    let body: EventFormPayload | FormData = payload;
-    if (this.imageFile || this.imageCleared) {
-      const fd = new FormData();
-      for (const [k, v] of Object.entries(payload)) fd.append(k, String(v));
-      if (this.imageFile) fd.append('image', this.imageFile);
-      else fd.append('image', ''); // cleared
-      body = fd;
-    }
-
     const req =
       this.editMode && this.eventId
-        ? this.eventService.updateEvent(this.eventId, body)
-        : this.eventService.createEvent(body);
+        ? this.eventService.updateEvent(this.eventId, payload)
+        : this.eventService.createEvent(payload);
 
     req.subscribe({
       next: (ev) => {
-        this.success = this.editMode
-          ? this.i18n.t('eventForm.eventUpdated')
-          : this.i18n.t('eventForm.eventCreatedAndSubmitted');
-        this.submitting = false;
-        setTimeout(() => {
-          void this.router.navigate(['/events', ev.id]);
-        }, 1000);
+        if (this.editMode) {
+          this.success = this.i18n.t('eventForm.eventUpdated');
+          this.submitting = false;
+          this.goToEvent(ev.id);
+        } else {
+          void this.uploadPhotosOfNewEvent(ev.id);
+        }
       },
       error: (err) => {
         const body = apiErrorBody(err);
@@ -668,5 +631,26 @@ export class EventFormComponent implements OnInit {
         this.submitting = false;
       },
     });
+  }
+
+  /**
+   * Create mode: the event exists now, so the queued photos can go up (one by
+   * one, with progress). A failed photo never loses the event: the form stays,
+   * says so, and offers the event page; the photos can be retried in place.
+   */
+  private async uploadPhotosOfNewEvent(eventId: number): Promise<void> {
+    this.createdId = eventId;
+    const failed = (await this.gallery()?.uploadQueued(eventId)) ?? 0;
+    this.submitting = false;
+    if (this.destroyed) return;
+    this.success = this.i18n.t('eventForm.eventCreatedAndSubmitted');
+    if (failed === 0) this.goToEvent(eventId);
+    else this.error = this.i18n.t('eventForm.photosSomeFailed');
+  }
+
+  private goToEvent(id: number): void {
+    setTimeout(() => {
+      if (!this.destroyed) void this.router.navigate(['/events', id]);
+    }, 1000);
   }
 }
