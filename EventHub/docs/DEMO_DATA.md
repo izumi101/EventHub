@@ -93,3 +93,25 @@ docker compose ... exec -T backend python manage.py seed_demo_kz --i-know-this-i
 Pass the same `--organizer` as when seeding: without it the owner's 20 events are not recognised and stay (the command says so). In one transaction, in an order the PROTECT foreign keys allow, it deletes: provider events, refunds, payments, booking seats, bookings, check-in logs and lists, refund requests, registrations, waitlist entries, reviews, promo codes, affiliates, event staff (including the co-organizer roles of `--organizer`), ticket types, seat maps (and their seats), events, and the demo users (with their profiles and notifications). `--dry-run` prints the per-model counts and deletes nothing.
 
 What is found as "created by the command": events whose title is in `demo_kz_data.EVENTS` and whose owner is a demo user (`kz_` name on `demo.eventhub.local`) or the `--organizer`; users by that name and domain. Never touched: real users and events, categories (shared), and anything else. Kept and reported: a demo event that a real account bought a ticket for (money records must never disappear; its demo buyers stay with it), and a demo user who owns or holds a ticket for something that is not removed.
+
+## Event photos
+
+Every event of the public demo (76 titles: the 60 above plus the `seed_showcase` events) gets 3–4 free-licensed photos from `backend/events/seed_photos/manifest.json`, matched by exact event title. Selection rules, the gallery model and the API are in `EVENT_GALLERY.md`; every photo's author, licence and source are listed in `PHOTO_CREDITS.md` and shown on the event page. The photo files are not in git (about 60 MB of originals); the command downloads them from the URLs in the manifest.
+
+The production VM may not reach Wikimedia Commons or Flickr (it could not reach PyPI on 2026-12-03), so download on a workstation and copy the folder over:
+
+```bash
+# Workstation, in EventHub/backend, against the local development database
+# (DJANGO_DEBUG=1; it downloads the files and also adds the photos there):
+python manage.py seed_event_photos --photos-dir /tmp/event-photos --download
+scp -r /tmp/event-photos eventhub@<vm>:~/event-photos
+
+# Server, in ~/EventHub/EventHub, after a backup:
+docker cp ~/event-photos eventhub_backend:/tmp/event-photos
+docker compose -f docker-compose.yml -f docker-compose.prod.yml exec -T backend \
+  python manage.py seed_event_photos --photos-dir /tmp/event-photos
+docker compose -f docker-compose.yml -f docker-compose.prod.yml exec -T backend rm -rf /tmp/event-photos
+rm -rf ~/event-photos
+```
+
+Re-running adds nothing: an event that already has a gallery is skipped (`--replace` replaces the whole gallery of every matched event, including photos an organizer uploaded). An event with a missing photo file is skipped as a whole and reported, so the next run can complete it. `--dry-run` reports what would happen and neither downloads nor writes anything. Photos are stored as WebP (≈ 40 MB for all events) in the `backend_media` volume. `scripts/prod-backup.sh` dumps the database only, so the media volume is not in the backups: demo photos come back by re-running this command, but photos that organizers upload themselves (like avatars and legacy event images) are lost with the volume. Removing the demo data deletes the events' photos with them.

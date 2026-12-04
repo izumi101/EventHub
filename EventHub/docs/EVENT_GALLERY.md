@@ -9,7 +9,7 @@
 
 ## Why
 
-Until 2026-12 an event had one optional `image` and no seeded event had any, so every card showed a category gradient. An event now has an ordered gallery of up to 6 photos; the first photo is the cover. All 76 demo events get 3–5 free-licensed photos.
+Until 2026-12 an event had one optional `image` and no seeded event had any, so every card showed a category gradient. An event now has an ordered gallery of up to 6 photos; the first photo is the cover. All 76 demo events get 3–4 free-licensed photos (296 in total).
 
 ## Model `EventImage` (app `events`, schema `events`)
 
@@ -92,8 +92,8 @@ An `{id}` that belongs to another event is a 404. Gallery changes do not change 
 
 ## Demo photos
 
-- Source: [Openverse](https://openverse.org) (Wikimedia Commons, Flickr), licences CC0, Public Domain Mark, CC BY, CC BY-SA only. No recognisable faces of real people in close-up (the Dimash event uses concert-hall photos, not the artist), no watermarks or text overlays, landscape, ≥ 1200 px wide.
-- `backend/events/seed_photos/manifest.json` (committed) maps an event title to 3–5 photos: `file`, `download_url`, `source_url`, `creator`, `license`, `license_url`, `title`. The photo files themselves are not committed.
+- Source: [Openverse](https://openverse.org) (Wikimedia Commons, Flickr), licences CC0, Public Domain Mark, CC BY, CC BY-SA only. No recognisable faces of real people in close-up (the Dimash event uses concert-hall photos, not the artist), no watermarks or text overlays, landscape, ≥ 1000 px wide (Flickr serves 1024 px).
+- `backend/events/seed_photos/manifest.json` (committed) maps an event title to 3–4 photos: `file`, `download_url`, `source_url`, `creator`, `license`, `license_url`, `title`, optional `alt_text`. The photo files themselves are not committed. Every chosen photo was reviewed by eye against the rules above (no close-up portraits of identifiable people, no likely minors, no third-party franchises, no AI-generated art, no duplicates).
 - `manage.py seed_event_photos --photos-dir DIR [--download] [--replace] [--dry-run]`: for every event whose title is in the manifest and has no gallery yet (or all, with `--replace`), adds the photos through `add_image` with credit/licence/source. `--download` fetches missing files into `DIR` first (timeout, 15 MB cap, image content type only). Idempotent.
 - Attribution: every demo photo shows its credit and licence on the event page; `docs/PHOTO_CREDITS.md` lists them all (generated from the manifest).
 
@@ -101,4 +101,4 @@ An `{id}` that belongs to another event is a 404. Gallery changes do not change 
 
 - nginx: `location ^~ /media/events/gallery/` (1 year, immutable, same security headers as `/media/`); other `/media/` paths keep 7 days.
 - Request size stays 10 MB (nginx `client_max_body_size`, Caddy `CADDY_MAX_BODY`).
-- Disk: ~250 KB per photo pair → ~80 MB for 300 demo photos.
+- Disk: measured ≈ 40 MB for the 296 demo photos (large + thumbnail WebP).
