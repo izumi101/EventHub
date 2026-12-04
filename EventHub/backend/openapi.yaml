@@ -7194,9 +7194,11 @@ components:
           readOnly: true
         url:
           type: string
+          format: uri
           readOnly: true
         thumbnail_url:
           type: string
+          format: uri
           readOnly: true
         width:
           type: integer
@@ -7288,10 +7290,12 @@ components:
           type: string
         image:
           type: string
+          format: uri
           nullable: true
           readOnly: true
         cover_thumbnail:
           type: string
+          format: uri
           nullable: true
           readOnly: true
         images:
@@ -8090,10 +8094,12 @@ components:
           type: string
         image:
           type: string
+          format: uri
           nullable: true
           readOnly: true
         cover_thumbnail:
           type: string
+          format: uri
           nullable: true
           readOnly: true
         images:

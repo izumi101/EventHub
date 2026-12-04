@@ -340,9 +340,11 @@ class EventImageSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ['id', 'position', 'width', 'height']
 
+    @extend_schema_field(serializers.URLField())
     def get_url(self, obj) -> str:
         return absolute_media_url(obj.image, self.context.get('request'))
 
+    @extend_schema_field(serializers.URLField())
     def get_thumbnail_url(self, obj) -> str:
         return absolute_media_url(obj.thumbnail, self.context.get('request'))
 
@@ -411,12 +413,16 @@ class EventListSerializer(serializers.ModelSerializer):
             'seo_description',
         ]
 
+    # Same OpenAPI type as the former ImageField (`string`, `format: uri`, nullable),
+    # so the cover change is not a breaking change for API clients.
+    @extend_schema_field(serializers.URLField(allow_null=True))
     def get_image(self, obj) -> str | None:
         # The cover's large photo; events without a gallery fall back to the legacy field.
         request = self.context.get('request')
         gallery = obj.gallery_images
         return absolute_media_url(gallery[0].image if gallery else obj.image, request)
 
+    @extend_schema_field(serializers.URLField(allow_null=True))
     def get_cover_thumbnail(self, obj) -> str | None:
         request = self.context.get('request')
         gallery = obj.gallery_images

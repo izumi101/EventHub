@@ -2726,7 +2726,9 @@ export interface components {
         EventImage: {
             readonly id: number;
             readonly position: number;
+            /** Format: uri */
             readonly url: string;
+            /** Format: uri */
             readonly thumbnail_url: string;
             readonly width: number;
             readonly height: number;
@@ -2760,7 +2762,9 @@ export interface components {
             end_date: string | null;
             location: string;
             address: string;
+            /** Format: uri */
             readonly image: string | null;
+            /** Format: uri */
             readonly cover_thumbnail: string | null;
             readonly images: components["schemas"]["EventImage"][];
             /** Format: decimal */
@@ -3092,7 +3096,9 @@ export interface components {
             end_date: string | null;
             location: string;
             address: string;
+            /** Format: uri */
             readonly image: string | null;
+            /** Format: uri */
             readonly cover_thumbnail: string | null;
             readonly images: components["schemas"]["EventImage"][];
             /** Format: decimal */
