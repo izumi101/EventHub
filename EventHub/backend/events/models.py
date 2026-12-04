@@ -52,6 +52,13 @@ class EventQuerySet(models.QuerySet):
             Prefetch('ticket_types', queryset=TicketType.objects.with_sold()),
         )
 
+    def with_gallery(self):
+        """Prefetch the photos behind `images` / `image` / `cover_thumbnail`
+        (one query for the whole page, already in gallery order)."""
+        from django.db.models import Prefetch
+
+        return self.prefetch_related(Prefetch('images', queryset=EventImage.objects.order_by('position', 'id')))
+
 
 class Category(models.Model):
     name = models.CharField(max_length=100, unique=True)
@@ -170,6 +177,45 @@ class Event(models.Model):
     @property
     def check_in_count(self):
         return self.registrations.filter(is_checked_in=True).count()
+
+    @property
+    def gallery_images(self) -> list['EventImage']:
+        # `.all()` is served from the prefetch cache when the queryset used
+        # `with_gallery()`, so list pages run one query for all their photos.
+        return list(self.images.all())
+
+
+def gallery_upload_to(instance, filename):
+    """`events/gallery/<event_id>/<name>`: one folder per event."""
+    return f'events/gallery/{instance.event_id}/{filename}'
+
+
+class EventImage(models.Model):
+    """One photo of an event's gallery; position 0 is the cover.
+
+    Rows are created only through `events.gallery.add_image`, which processes
+    the upload. The files are immutable and are removed with the row.
+    """
+
+    event = models.ForeignKey(Event, on_delete=models.CASCADE, related_name='images')
+    position = models.PositiveSmallIntegerField(default=0)
+    image = models.ImageField(upload_to=gallery_upload_to)
+    thumbnail = models.ImageField(upload_to=gallery_upload_to)
+    width = models.PositiveIntegerField()
+    height = models.PositiveIntegerField()
+    alt_text = models.CharField(max_length=200, blank=True)
+    credit = models.CharField(max_length=200, blank=True)
+    license = models.CharField(max_length=50, blank=True)
+    source_url = models.URLField(max_length=500, blank=True)
+    uploaded_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ('position', 'id')
+        indexes = [models.Index(fields=['event', 'position'], name='eventimage_event_pos_idx')]
+
+    def __str__(self):
+        return f'{self.event_id}#{self.position}'
 
 
 class SeatMap(models.Model):

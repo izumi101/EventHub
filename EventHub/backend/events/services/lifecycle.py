@@ -57,7 +57,7 @@ def clone_event(*, event: Event, actor, title: str | None = None):
     """Duplicate an event as a fresh draft owned by `actor`.
 
     Copies core fields, the seat map (all seats reset to available), ticket
-    types, custom questions, check-in lists and any
+    types, custom questions, check-in lists, gallery photos (as new files) and any
     promo codes (usage counters reset). Registrations, payments, staff,
     affiliates and webhooks are NOT copied. `title` names the copy (default:
     the original title plus " (Copy)", cut to fit the title column).
@@ -176,6 +176,12 @@ def clone_event(*, event: Event, actor, title: str | None = None):
             for c in event.checkin_lists.all()
         ]
     )
+
+    # Photos: the copy gets its own files, so deleting a photo of one event
+    # never breaks the other.
+    from ..gallery import copy_gallery
+
+    copy_gallery(event, clone)
 
     # Like a newly created event: queue the semantic-search embedding. The job
     # row is written in this transaction, so a failed clone leaves none behind.

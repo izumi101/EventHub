@@ -2408,6 +2408,262 @@ paths:
                 items:
                   $ref: '#/components/schemas/CheckInLog'
           description: ''
+  /api/v1/events/{event_id}/images/:
+    get:
+      operationId: events_images_list
+      description: List the photos of an event or add one.
+      parameters:
+      - in: path
+        name: event_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - events
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/EventImage'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Detail'
+          description: Missing or invalid access token.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Detail'
+          description: Not allowed for this user.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Detail'
+          description: No such object (or not visible to you).
+    post:
+      operationId: events_images_create
+      description: |-
+        Upload a photo (JPEG, PNG or WebP, at most 8 MB) as the last one of the gallery.
+
+        400 codes: image_missing, image_too_large, image_invalid,
+        image_type_not_allowed, image_too_many_pixels, gallery_full.
+      parameters:
+      - in: path
+        name: event_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EventImageUploadRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventImage'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: The request was refused; see `error`.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Detail'
+          description: Missing or invalid access token.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Detail'
+          description: Not allowed for this user.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Detail'
+          description: No such object (or not visible to you).
+  /api/v1/events/{event_id}/images/{id}/:
+    patch:
+      operationId: events_images_update
+      description: Change `alt_text`, `credit`, `license` or `source_url`.
+      parameters:
+      - in: path
+        name: event_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedEventImageRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedEventImageRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedEventImageRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventImage'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: The request was refused; see `error`.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Detail'
+          description: Missing or invalid access token.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Detail'
+          description: Not allowed for this user.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Detail'
+          description: No such object (or not visible to you).
+    delete:
+      operationId: events_images_destroy
+      description: Edit the caption data of one photo, or delete it.
+      parameters:
+      - in: path
+        name: event_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - events
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Detail'
+          description: Missing or invalid access token.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Detail'
+          description: Not allowed for this user.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Detail'
+          description: No such object (or not visible to you).
+  /api/v1/events/{event_id}/images/reorder/:
+    post:
+      operationId: events_images_reorder
+      description: |-
+        Set the order: `ids` must list every photo of the event exactly once
+        (400 `gallery_order_mismatch` otherwise). The first id becomes the cover.
+      parameters:
+      - in: path
+        name: event_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventImageReorderRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EventImageReorderRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EventImageReorderRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/EventImage'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: The request was refused; see `error`.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Detail'
+          description: Missing or invalid access token.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Detail'
+          description: Not allowed for this user.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Detail'
+          description: No such object (or not visible to you).
   /api/v1/events/{event_id}/promo-codes/:
     get:
       operationId: events_promo_codes_list
@@ -6927,6 +7183,80 @@ components:
       - description
       - location
       - title
+    EventImage:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        position:
+          type: integer
+          readOnly: true
+        url:
+          type: string
+          format: uri
+          readOnly: true
+        thumbnail_url:
+          type: string
+          format: uri
+          readOnly: true
+        width:
+          type: integer
+          readOnly: true
+        height:
+          type: integer
+          readOnly: true
+        alt_text:
+          type: string
+          maxLength: 200
+        credit:
+          type: string
+          maxLength: 200
+        license:
+          type: string
+          maxLength: 50
+        source_url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 500
+          - type: string
+            maxLength: 0
+      required:
+      - alt_text
+      - credit
+      - height
+      - id
+      - license
+      - position
+      - source_url
+      - thumbnail_url
+      - url
+      - width
+    EventImageReorderRequest:
+      type: object
+      properties:
+        ids:
+          type: array
+          items:
+            type: integer
+          description: Every photo id of the event, in the new order.
+      required:
+      - ids
+    EventImageUploadRequest:
+      type: object
+      description: Multipart body of `POST events/{id}/images/` (documentation + `alt_text`
+        validation).
+      properties:
+        image:
+          type: string
+          format: binary
+          description: JPEG, PNG or WebP, at most 8 MB.
+        alt_text:
+          type: string
+          maxLength: 200
+      required:
+      - image
     EventList:
       type: object
       properties:
@@ -6962,6 +7292,17 @@ components:
           type: string
           format: uri
           nullable: true
+          readOnly: true
+        cover_thumbnail:
+          type: string
+          format: uri
+          nullable: true
+          readOnly: true
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/EventImage'
+          readOnly: true
         price:
           type: string
           format: decimal
@@ -7032,6 +7373,7 @@ components:
       - address
       - available_spots
       - category
+      - cover_thumbnail
       - created_at
       - currency
       - date
@@ -7041,6 +7383,7 @@ components:
       - has_ticket_types
       - id
       - image
+      - images
       - is_free
       - is_online
       - location
@@ -7753,6 +8096,17 @@ components:
           type: string
           format: uri
           nullable: true
+          readOnly: true
+        cover_thumbnail:
+          type: string
+          format: uri
+          nullable: true
+          readOnly: true
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/EventImage'
+          readOnly: true
         price:
           type: string
           format: decimal
@@ -7830,6 +8184,7 @@ components:
       - address
       - available_spots
       - category
+      - cover_thumbnail
       - created_at
       - currency
       - date
@@ -7839,6 +8194,7 @@ components:
       - has_ticket_types
       - id
       - image
+      - images
       - is_free
       - is_online
       - is_owner
@@ -8401,6 +8757,25 @@ components:
           type: string
           description: Custom meta description / og:description
           maxLength: 500
+    PatchedEventImageRequest:
+      type: object
+      properties:
+        alt_text:
+          type: string
+          maxLength: 200
+        credit:
+          type: string
+          maxLength: 200
+        license:
+          type: string
+          maxLength: 50
+        source_url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 500
+          - type: string
+            maxLength: 0
     PatchedEventQuestionRequest:
       type: object
       properties:

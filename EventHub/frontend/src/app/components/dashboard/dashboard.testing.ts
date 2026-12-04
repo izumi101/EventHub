@@ -44,6 +44,8 @@ export function organizerEvent(
     location: 'Almaty',
     address: '',
     image: null,
+    cover_thumbnail: null,
+    images: [],
     price: '5000.00',
     max_participants: 100,
     status: 'published',

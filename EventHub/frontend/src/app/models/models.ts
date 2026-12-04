@@ -23,6 +23,10 @@ export type RefreshTokenResponse = Schemas['TokenRefresh'] & { refresh?: string 
 
 export type Category = Schemas['Category'];
 export type Event = Schemas['EventList'];
+/** One photo of an event's gallery (position 0 is the cover). */
+export type EventImage = Schemas['EventImage'];
+/** Editable metadata of a gallery photo. */
+export type EventImagePatch = Schemas['PatchedEventImageRequest'];
 export type EventActionResponse = Schemas['EventStatusResult'];
 export type EventStatsResponse = Schemas['EventStats'];
 
@@ -34,8 +38,9 @@ export type AcceptsNumericDecimals<T, K extends keyof T> = {
   [P in keyof T]: P extends K ? T[P] | number : T[P];
 };
 
-/** Multipart body for creating/updating an event; `image` is a File when
- *  uploading a new cover. */
+/** Body for creating/updating an event. The SPA sends JSON and manages photos
+ *  through the gallery endpoints; `image` is the legacy single cover that old
+ *  clients still upload as multipart. */
 export type EventFormPayload = AcceptsNumericDecimals<
   Omit<Schemas['EventCreateRequest'], 'image'>,
   'price' | 'tax_percent' | 'service_fee_percent'

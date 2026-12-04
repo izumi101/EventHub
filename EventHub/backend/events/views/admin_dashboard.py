@@ -71,7 +71,8 @@ class AdminDashboardView(generics.GenericAPIView):
             )
             .order_by('-reg_count')
             .select_related('organizer', 'category')
-            .with_capacity()[:5]
+            .with_capacity()
+            .with_gallery()[:5]
         )
 
         return Response(

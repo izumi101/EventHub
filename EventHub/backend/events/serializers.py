@@ -9,12 +9,14 @@ from rest_framework import serializers
 from common.choices import EventStatusChoices, PaymentStatusChoices, RegistrationStatusChoices
 from payments.models import Payment
 
+from .gallery import GalleryError, validate_upload
 from .models import (
     Affiliate,
     Category,
     CheckInList,
     CheckInLog,
     Event,
+    EventImage,
     EventQuestion,
     EventSeat,
     EventStaff,
@@ -189,6 +191,15 @@ class EventCreateSerializer(serializers.ModelSerializer):
             'refundable': {'required': False},
         }
 
+    def validate_image(self, value):
+        # Legacy single image (old clients): same checks 1-4 as the gallery.
+        if value:
+            try:
+                validate_upload(value)
+            except GalleryError as exc:
+                raise serializers.ValidationError(str(exc), code=exc.code) from exc
+        return value
+
     def validate_price(self, value):
         if value is not None and value < 0:
             raise serializers.ValidationError('Price cannot be negative.')
@@ -301,6 +312,56 @@ class TicketTypeSerializer(serializers.ModelSerializer):
         return attrs
 
 
+def absolute_media_url(file_field, request) -> str | None:
+    """Absolute URL of a stored file (like DRF's own file fields), relative without a request."""
+    if not file_field:
+        return None
+    url = file_field.url
+    return request.build_absolute_uri(url) if request is not None else url
+
+
+class EventImageSerializer(serializers.ModelSerializer):
+    url = serializers.SerializerMethodField()
+    thumbnail_url = serializers.SerializerMethodField()
+
+    class Meta:
+        model = EventImage
+        fields = [
+            'id',
+            'position',
+            'url',
+            'thumbnail_url',
+            'width',
+            'height',
+            'alt_text',
+            'credit',
+            'license',
+            'source_url',
+        ]
+        read_only_fields = ['id', 'position', 'width', 'height']
+
+    @extend_schema_field(serializers.URLField())
+    def get_url(self, obj) -> str:
+        return absolute_media_url(obj.image, self.context.get('request'))
+
+    @extend_schema_field(serializers.URLField())
+    def get_thumbnail_url(self, obj) -> str:
+        return absolute_media_url(obj.thumbnail, self.context.get('request'))
+
+
+class EventImageUploadSerializer(serializers.Serializer):
+    """Multipart body of `POST events/{id}/images/` (documentation + `alt_text` validation)."""
+
+    image = serializers.FileField(help_text='JPEG, PNG or WebP, at most 8 MB.')
+    alt_text = serializers.CharField(max_length=200, required=False, allow_blank=True)
+
+
+class EventImageReorderSerializer(serializers.Serializer):
+    ids = serializers.ListField(
+        child=serializers.IntegerField(), help_text='Every photo id of the event, in the new order.'
+    )
+
+
 # ---- ModelSerializer ---- #
 class EventListSerializer(serializers.ModelSerializer):
     organizer = OrganizerMiniSerializer(read_only=True)
@@ -312,6 +373,9 @@ class EventListSerializer(serializers.ModelSerializer):
     price_from = serializers.DecimalField(max_digits=10, decimal_places=2, read_only=True)
     ticket_types = TicketTypeSerializer(many=True, read_only=True)
     registered_count = serializers.SerializerMethodField()
+    image = serializers.SerializerMethodField()
+    cover_thumbnail = serializers.SerializerMethodField()
+    images = EventImageSerializer(source='gallery_images', many=True, read_only=True)
 
     class Meta:
         model = Event
@@ -326,6 +390,8 @@ class EventListSerializer(serializers.ModelSerializer):
             'location',
             'address',
             'image',
+            'cover_thumbnail',
+            'images',
             'price',
             'max_participants',
             'status',
@@ -346,6 +412,21 @@ class EventListSerializer(serializers.ModelSerializer):
             'seo_title',
             'seo_description',
         ]
+
+    # Same OpenAPI type as the former ImageField (`string`, `format: uri`, nullable),
+    # so the cover change is not a breaking change for API clients.
+    @extend_schema_field(serializers.URLField(allow_null=True))
+    def get_image(self, obj) -> str | None:
+        # The cover's large photo; events without a gallery fall back to the legacy field.
+        request = self.context.get('request')
+        gallery = obj.gallery_images
+        return absolute_media_url(gallery[0].image if gallery else obj.image, request)
+
+    @extend_schema_field(serializers.URLField(allow_null=True))
+    def get_cover_thumbnail(self, obj) -> str | None:
+        request = self.context.get('request')
+        gallery = obj.gallery_images
+        return absolute_media_url(gallery[0].thumbnail if gallery else obj.image, request)
 
     def get_registered_count(self, obj) -> int:
         # Derived from available_spots (registrations + group-booking seats),

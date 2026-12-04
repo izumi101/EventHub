@@ -74,7 +74,12 @@ class OrganizerEventsView(generics.ListAPIView):
         queryset = queryset.filter(dashboard.tab_filters(timezone.now())[tab])
         if search:
             queryset = queryset.filter(Q(title__icontains=search) | Q(location__icontains=search))
-        queryset = dashboard.with_sales_annotations(queryset).select_related('organizer', 'category').with_capacity()
+        queryset = (
+            dashboard.with_sales_annotations(queryset)
+            .select_related('organizer', 'category')
+            .with_capacity()
+            .with_gallery()
+        )
         return dashboard.order_events(queryset, ordering)
 
     def list(self, request, *args, **kwargs):

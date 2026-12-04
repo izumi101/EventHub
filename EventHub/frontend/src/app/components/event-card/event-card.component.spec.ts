@@ -77,3 +77,44 @@ describe('EventCardComponent price label', () => {
     expect((fixture.nativeElement as HTMLElement).textContent).not.toContain('Featured');
   });
 });
+
+describe('EventCardComponent photo', () => {
+  function render(event: Event) {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      imports: [I18nTestingModule, EventCardComponent],
+      providers: [provideRouter([])],
+    });
+    const fixture = TestBed.createComponent(EventCardComponent);
+    fixture.componentInstance.event = event;
+    fixture.detectChanges();
+    return { fixture, el: fixture.nativeElement as HTMLElement };
+  }
+
+  it('shows the small cover thumbnail, lazy and decoded off the main thread', () => {
+    const { el } = render(
+      eventWith({
+        image: 'https://h/media/events/gallery/1/a.webp',
+        cover_thumbnail: 'https://h/media/events/gallery/1/a-thumb.webp',
+      }),
+    );
+    const img = el.querySelector('img.event-card-media');
+    expect(img?.getAttribute('src')).toBe('https://h/media/events/gallery/1/a-thumb.webp');
+    expect(img?.getAttribute('loading')).toBe('lazy');
+    expect(img?.getAttribute('decoding')).toBe('async');
+  });
+
+  it('falls back to the category cover without a thumbnail', () => {
+    const { el } = render(eventWith({ image: null, cover_thumbnail: null }));
+    expect(el.querySelector('img.event-card-media')).toBeNull();
+    expect(el.querySelector('.event-card-cover-icon')).not.toBeNull();
+  });
+
+  it('falls back to the category cover when the thumbnail fails to load', () => {
+    const { fixture, el } = render(eventWith({ cover_thumbnail: 'https://h/broken.webp' }));
+    el.querySelector('img.event-card-media')!.dispatchEvent(new window.Event('error'));
+    fixture.detectChanges();
+    expect(el.querySelector('img.event-card-media')).toBeNull();
+    expect(el.querySelector('.event-card-cover-icon')).not.toBeNull();
+  });
+});

@@ -17,6 +17,10 @@ urlpatterns = [
     path('favorites/', views.FavoritesListView.as_view(), name='favorites-list'),
     path('favorites/ids/', views.FavoriteIdsView.as_view(), name='favorite-ids'),
     path('favorites/<int:event_id>/', views.FavoriteToggleView.as_view(), name='favorite-toggle'),
+    # Photo gallery (organizer)
+    path('events/<int:event_id>/images/', views.EventImagesView.as_view(), name='event-images'),
+    path('events/<int:event_id>/images/reorder/', views.EventImagesReorderView.as_view(), name='event-images-reorder'),
+    path('events/<int:event_id>/images/<int:pk>/', views.EventImageDetailView.as_view(), name='event-image-detail'),
     # Reviews
     path('events/<int:event_id>/reviews/', views.EventReviewsView.as_view(), name='event-reviews'),
     # Notifications

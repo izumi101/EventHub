@@ -20,6 +20,8 @@ const event = (id: number): Event =>
     date: '2026-12-11T19:00:00Z',
     location: 'Almaty',
     image: null,
+    cover_thumbnail: null,
+    images: [] as Event['images'],
   }) as Event;
 
 const events = (from: number, to: number) =>
@@ -217,5 +219,31 @@ describe('MyEventsComponent status badge', () => {
       'Отклонено',
       'Отменено',
     ]);
+  });
+});
+
+describe('MyEventsComponent thumbnails', () => {
+  it('shows the cover thumbnail, lazy and async, and no image when there is none', () => {
+    const { fixture, el, page } = setup();
+    page(1).flush({
+      count: 2,
+      next: null,
+      previous: null,
+      results: [
+        {
+          ...event(1),
+          image: 'https://h/media/events/gallery/1/a.webp',
+          cover_thumbnail: 'https://h/media/events/gallery/1/a-thumb.webp',
+        },
+        event(2),
+      ],
+    });
+    fixture.detectChanges();
+    const imgs = Array.from(el.querySelectorAll('img'));
+    expect(imgs.map((i) => i.getAttribute('src'))).toEqual([
+      'https://h/media/events/gallery/1/a-thumb.webp',
+    ]);
+    expect(imgs[0].getAttribute('loading')).toBe('lazy');
+    expect(imgs[0].getAttribute('decoding')).toBe('async');
   });
 });

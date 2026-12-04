@@ -943,6 +943,67 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/events/{event_id}/images/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description List the photos of an event or add one. */
+        get: operations["events_images_list"];
+        put?: never;
+        /**
+         * @description Upload a photo (JPEG, PNG or WebP, at most 8 MB) as the last one of the gallery.
+         *
+         *     400 codes: image_missing, image_too_large, image_invalid,
+         *     image_type_not_allowed, image_too_many_pixels, gallery_full.
+         */
+        post: operations["events_images_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/{event_id}/images/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** @description Edit the caption data of one photo, or delete it. */
+        delete: operations["events_images_destroy"];
+        options?: never;
+        head?: never;
+        /** @description Change `alt_text`, `credit`, `license` or `source_url`. */
+        patch: operations["events_images_update"];
+        trace?: never;
+    };
+    "/api/v1/events/{event_id}/images/reorder/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Set the order: `ids` must list every photo of the event exactly once
+         *     (400 `gallery_order_mismatch` otherwise). The first id becomes the cover.
+         */
+        post: operations["events_images_reorder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/events/{event_id}/promo-codes/": {
         parameters: {
             query?: never;
@@ -2662,6 +2723,33 @@ export interface components {
             /** @description Custom meta description / og:description */
             seo_description?: string;
         };
+        EventImage: {
+            readonly id: number;
+            readonly position: number;
+            /** Format: uri */
+            readonly url: string;
+            /** Format: uri */
+            readonly thumbnail_url: string;
+            readonly width: number;
+            readonly height: number;
+            alt_text: string;
+            credit: string;
+            license: string;
+            source_url: string;
+        };
+        EventImageReorderRequest: {
+            /** @description Every photo id of the event, in the new order. */
+            ids: number[];
+        };
+        /** @description Multipart body of `POST events/{id}/images/` (documentation + `alt_text` validation). */
+        EventImageUploadRequest: {
+            /**
+             * Format: binary
+             * @description JPEG, PNG or WebP, at most 8 MB.
+             */
+            image: string;
+            alt_text?: string;
+        };
         EventList: {
             readonly id: number;
             title: string;
@@ -2675,7 +2763,10 @@ export interface components {
             location: string;
             address: string;
             /** Format: uri */
-            image: string | null;
+            readonly image: string | null;
+            /** Format: uri */
+            readonly cover_thumbnail: string | null;
+            readonly images: components["schemas"]["EventImage"][];
             /** Format: decimal */
             price: string;
             max_participants: number;
@@ -3006,7 +3097,10 @@ export interface components {
             location: string;
             address: string;
             /** Format: uri */
-            image: string | null;
+            readonly image: string | null;
+            /** Format: uri */
+            readonly cover_thumbnail: string | null;
+            readonly images: components["schemas"]["EventImage"][];
             /** Format: decimal */
             price: string;
             max_participants: number;
@@ -3349,6 +3443,12 @@ export interface components {
             seo_title?: string;
             /** @description Custom meta description / og:description */
             seo_description?: string;
+        };
+        PatchedEventImageRequest: {
+            alt_text?: string;
+            credit?: string;
+            license?: string;
+            source_url?: string;
         };
         PatchedEventQuestionRequest: {
             label?: string;
@@ -6774,6 +6874,290 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CheckInLog"][];
+                };
+            };
+        };
+    };
+    events_images_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventImage"][];
+                };
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Detail"];
+                };
+            };
+            /** @description Not allowed for this user. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Detail"];
+                };
+            };
+            /** @description No such object (or not visible to you). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Detail"];
+                };
+            };
+        };
+    };
+    events_images_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["EventImageUploadRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventImage"];
+                };
+            };
+            /** @description The request was refused; see `error`. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Detail"];
+                };
+            };
+            /** @description Not allowed for this user. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Detail"];
+                };
+            };
+            /** @description No such object (or not visible to you). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Detail"];
+                };
+            };
+        };
+    };
+    events_images_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: number;
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Detail"];
+                };
+            };
+            /** @description Not allowed for this user. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Detail"];
+                };
+            };
+            /** @description No such object (or not visible to you). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Detail"];
+                };
+            };
+        };
+    };
+    events_images_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: number;
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedEventImageRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedEventImageRequest"];
+                "multipart/form-data": components["schemas"]["PatchedEventImageRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventImage"];
+                };
+            };
+            /** @description The request was refused; see `error`. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Detail"];
+                };
+            };
+            /** @description Not allowed for this user. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Detail"];
+                };
+            };
+            /** @description No such object (or not visible to you). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Detail"];
+                };
+            };
+        };
+    };
+    events_images_reorder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventImageReorderRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["EventImageReorderRequest"];
+                "multipart/form-data": components["schemas"]["EventImageReorderRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventImage"][];
+                };
+            };
+            /** @description The request was refused; see `error`. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Detail"];
+                };
+            };
+            /** @description Not allowed for this user. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Detail"];
+                };
+            };
+            /** @description No such object (or not visible to you). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Detail"];
                 };
             };
         };

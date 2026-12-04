@@ -81,10 +81,12 @@ const MAX_EMPTY_PAGES = 3;
               <div class="flex items-center gap-4 p-4 hover:bg-muted/40 transition-colors">
                 <!-- Thumbnail -->
                 <div class="w-16 h-12 rounded-md bg-muted overflow-hidden flex-shrink-0">
-                  @if (event.image) {
+                  @if (event.cover_thumbnail) {
                     <img
-                      [src]="event.image"
+                      [src]="event.cover_thumbnail"
                       [alt]="event.title"
+                      loading="lazy"
+                      decoding="async"
                       class="w-full h-full object-cover"
                     />
                   } @else {
