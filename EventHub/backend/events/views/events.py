@@ -198,7 +198,7 @@ class EventViewSet(viewsets.ModelViewSet):
                 logger.warning('Semantic search unavailable, falling back to keyword search', exc_info=True)
                 queryset = queryset.filter(Q(title__icontains=semantic_q) | Q(description__icontains=semantic_q))
 
-        return queryset
+        return queryset.with_gallery()
 
     def perform_create(self, serializer):
         user = self.request.user
@@ -736,7 +736,12 @@ class MyEventsView(generics.ListAPIView):
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        return Event.objects.filter(organizer=self.request.user).select_related('organizer', 'category').with_capacity()
+        return (
+            Event.objects.filter(organizer=self.request.user)
+            .select_related('organizer', 'category')
+            .with_capacity()
+            .with_gallery()
+        )
 
 
 class RecommendationsView(generics.ListAPIView):
@@ -756,5 +761,6 @@ class RecommendationsView(generics.ListAPIView):
                 Event.objects.filter(status=EventStatusChoices.PUBLISHED, date__gte=timezone.now())
                 .select_related('organizer', 'category')
                 .with_capacity()
+                .with_gallery()
                 .order_by('-created_at')[:10]
             )

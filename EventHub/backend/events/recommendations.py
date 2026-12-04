@@ -30,6 +30,7 @@ def get_recommendations(user, limit: int = 10):
         )
         .select_related('category', 'organizer')
         .with_capacity()
+        .with_gallery()
     )
 
     # Events the user has already interacted with

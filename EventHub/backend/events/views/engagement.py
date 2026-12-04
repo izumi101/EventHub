@@ -26,7 +26,9 @@ class FavoritesListView(generics.ListAPIView):
 
     def get_queryset(self):
         return Favorite.objects.filter(user=self.request.user).prefetch_related(
-            Prefetch('event', queryset=Event.objects.select_related('organizer', 'category').with_capacity()),
+            Prefetch(
+                'event', queryset=Event.objects.select_related('organizer', 'category').with_capacity().with_gallery()
+            ),
         )
 
 

@@ -157,7 +157,10 @@ class MyRegistrationsView(generics.ListAPIView):
             .prefetch_related(
                 # Events come with their capacity counts annotated, so the
                 # nested event card doesn't run extra queries per ticket.
-                Prefetch('event', queryset=Event.objects.select_related('organizer', 'category').with_capacity()),
+                Prefetch(
+                    'event',
+                    queryset=Event.objects.select_related('organizer', 'category').with_capacity().with_gallery(),
+                ),
                 'answers__question',
             )
         )
