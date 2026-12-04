@@ -1,24 +1,17 @@
 import { Component, Input, computed, signal } from '@angular/core';
-import { LucideAngularModule } from 'lucide-angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Event } from '../../models/models';
 import { PluralPipe } from '../../i18n/locale.pipes';
-import { categoryCover } from '../home/category-cover';
+import { EventGalleryComponent } from '../event-gallery/event-gallery.component';
 
-/** Event photo (or its category cover) with the spots-left pill. */
+/** Event photos (or the category cover) with the spots-left pill. */
 @Component({
   selector: 'app-event-media',
   standalone: true,
-  imports: [LucideAngularModule, TranslocoPipe, PluralPipe],
+  imports: [TranslocoPipe, PluralPipe, EventGalleryComponent],
   template: `
     <figure class="event-media">
-      @if (event.image && !failed()) {
-        <img [src]="event.image" [alt]="event.title" (error)="failed.set(true)" />
-      } @else {
-        <div class="event-media-cover" [style.background]="cover().background" aria-hidden="true">
-          <lucide-icon [img]="cover().icon" class="event-media-icon" />
-        </div>
-      }
+      <app-event-gallery [event]="event" />
       @if (event.max_participants > 0) {
         <figcaption class="event-media-pill" [class.event-media-pill-out]="soldOut()">
           @if (soldOut()) {
@@ -46,16 +39,10 @@ export class EventMediaComponent {
   set event(value: Event) {
     this.current = value;
     this.eventSig.set(value);
-    this.failed.set(false);
   }
   get event(): Event {
     return this.current;
   }
 
-  readonly failed = signal(false);
-  readonly cover = computed(() => {
-    const e = this.eventSig();
-    return categoryCover(e?.category.icon, e?.category.id);
-  });
   readonly soldOut = computed(() => this.eventSig()?.available_spots === 0);
 }

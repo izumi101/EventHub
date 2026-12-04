@@ -853,6 +853,18 @@
     "verifying": "Проверка...",
     "weSentADigit": "Мы отправили 6-значный код на"
   },
+  "gallery": {
+    "label": "Фотографии события",
+    "previous": "Предыдущее фото",
+    "next": "Следующее фото",
+    "slideOf": "{{n}} из {{total}}",
+    "counter": "{{n}} / {{total}}",
+    "goToSlide": "Перейти к фото {{n}}",
+    "slideList": "Выбор фотографии",
+    "photoCredit": "Фото: {{credit}}",
+    "licenseOnly": "Лицензия: {{license}}",
+    "cover": "Обложка"
+  },
   "groupBooking": {
     "backToEvent": "К событию",
     "couldNotHoldSeats": "Не удалось удержать места. Возможно, некоторые заняты.",

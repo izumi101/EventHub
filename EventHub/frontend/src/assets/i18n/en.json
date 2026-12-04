@@ -853,6 +853,18 @@
     "verifying": "Verifying...",
     "weSentADigit": "We sent a 6-digit code to"
   },
+  "gallery": {
+    "label": "Event photos",
+    "previous": "Previous photo",
+    "next": "Next photo",
+    "slideOf": "{{n}} of {{total}}",
+    "counter": "{{n}} / {{total}}",
+    "goToSlide": "Go to photo {{n}}",
+    "slideList": "Choose a photo",
+    "photoCredit": "Photo: {{credit}}",
+    "licenseOnly": "Licence: {{license}}",
+    "cover": "Cover"
+  },
   "groupBooking": {
     "backToEvent": "Back to event",
     "couldNotHoldSeats": "Could not hold seats. Some may be taken.",

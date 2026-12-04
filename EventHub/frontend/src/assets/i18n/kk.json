@@ -853,6 +853,18 @@
     "verifying": "Тексерілуде...",
     "weSentADigit": "6 таңбалы кодты мына мекенжайға жібердік:"
   },
+  "gallery": {
+    "label": "Іс-шара суреттері",
+    "previous": "Алдыңғы сурет",
+    "next": "Келесі сурет",
+    "slideOf": "{{total}} ішінен {{n}}",
+    "counter": "{{n}} / {{total}}",
+    "goToSlide": "{{n}}-суретке өту",
+    "slideList": "Суретті таңдау",
+    "photoCredit": "Сурет: {{credit}}",
+    "licenseOnly": "Лицензия: {{license}}",
+    "cover": "Мұқаба"
+  },
   "groupBooking": {
     "backToEvent": "Іс-шараға оралу",
     "couldNotHoldSeats": "Орындарды ұстау мүмкін болмады. Кейбірі бос емес болуы мүмкін.",
