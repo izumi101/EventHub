@@ -1,5 +1,62 @@
 # Changelog
 
+## [1.4.0](https://github.com/izumi101/EventHub/compare/v1.3.0...v1.4.0) (2026-12-05)
+
+
+### Features
+
+* **api:** manage event gallery photos ([2f9ffb1](https://github.com/izumi101/EventHub/commit/2f9ffb17681bac55ed6cce50dfa12ac5e0104bcc))
+* **api:** organizer dashboard summary, event list and activity feed ([da7a6f5](https://github.com/izumi101/EventHub/commit/da7a6f5a7429fc90d8df7bb10ce6143457e80a70))
+* **api:** organizer sales chart, today block, reviews and ticket stock ([d028bc1](https://github.com/izumi101/EventHub/commit/d028bc1c9e1fd1c13d3620e84bd381df9f4a6992))
+* **backend:** per-event analytics report as an Excel workbook with charts ([73f0c7a](https://github.com/izumi101/EventHub/commit/73f0c7a702fa58299fba7f62aafb8fdaa05b809c))
+* event photo gallery with demo photos ([884cccb](https://github.com/izumi101/EventHub/commit/884cccb79234c81cfc74c84b08aabfd2b3f50413))
+* **events:** event photo gallery model and image processing ([5abc232](https://github.com/izumi101/EventHub/commit/5abc2323f65cf93a9f13d1e37f588c8c13cfb136))
+* excel analytics report and charts on the event analytics page ([e646a75](https://github.com/izumi101/EventHub/commit/e646a75ade7999c111f374bf9c51a6a320a04206))
+* excel analytics report and charts on the event analytics page ([2eb5420](https://github.com/izumi101/EventHub/commit/2eb54208709f9a9058b3cb052f21d469949fea97))
+* **frontend:** cover thumbnails on cards ([c533647](https://github.com/izumi101/EventHub/commit/c5336478531af77893b152a7d172f676e678aaac))
+* **frontend:** event photo carousel ([6b7261c](https://github.com/izumi101/EventHub/commit/6b7261c42301bd0ee21a13d323984437ceb245db))
+* **frontend:** Excel export and charts on the event analytics page ([d41723b](https://github.com/izumi101/EventHub/commit/d41723beeb58e689acc7206f3a08d4c4dd26ace9))
+* **frontend:** manage event photos in the event form ([160e446](https://github.com/izumi101/EventHub/commit/160e4465a40ad824bc3ee375fc141569d89a0aa0))
+* **frontend:** rebuild the organizer dashboard on the server API ([ab9a977](https://github.com/izumi101/EventHub/commit/ab9a9777f3a72275e721782bbc61d868f607f407))
+* **frontend:** sales chart, today block, ticket stock and reviews on the dashboard ([01f30e0](https://github.com/izumi101/EventHub/commit/01f30e044bd0bed9fc3deb0b2497d12dc765a924))
+* **frontend:** sales chart, today block, ticket stock and reviews on the dashboard ([314af8e](https://github.com/izumi101/EventHub/commit/314af8e4683f8c59efecfa867b0a5bb2d1c66706))
+* **payments:** record when money arrived on payments and group bookings ([25d586b](https://github.com/izumi101/EventHub/commit/25d586ba27ed1b5399943d2638ff28f6153bf087))
+* realistic demo data for the public deployment, with batch A analytics backend ([fb8a703](https://github.com/izumi101/EventHub/commit/fb8a703ef3906c34d05bd2590d1df85dc8ea3806))
+* rebuild the organizer dashboard and stop outages looking like user errors ([fd1ec63](https://github.com/izumi101/EventHub/commit/fd1ec6315d7a6dd749dded5659c5f0ccdb6a6990))
+* **seed:** demo event photos command ([3b07724](https://github.com/izumi101/EventHub/commit/3b077244a910f95069132603302be9ad1481b273))
+* **seed:** photos for the 76 demo events ([5f746ac](https://github.com/izumi101/EventHub/commit/5f746acc1ca1773f2835e483c6c2ee255ba0172c))
+* **seed:** realistic demo data for the public deployment ([512d594](https://github.com/izumi101/EventHub/commit/512d594e4daf92b8528141c93fdacba0f4c55f61))
+
+
+### Bug Fixes
+
+* **api:** describe the organizer event list as one paginated page ([b6afb74](https://github.com/izumi101/EventHub/commit/b6afb74ef6057a9a37f8cc6dd126d0277da2cfff))
+* **api:** keep the URL format of event image fields in the schema ([eb8ed82](https://github.com/izumi101/EventHub/commit/eb8ed8295eaf4481fff4ce9ece63522723775109))
+* **frontend:** ask for the second factor before file downloads ([6e1e693](https://github.com/izumi101/EventHub/commit/6e1e693724210c3df5bb9cc4ed0c7516aa3c6c00))
+* **frontend:** opacity on token colours, empty analytics chart, overflowing prices ([f728054](https://github.com/izumi101/EventHub/commit/f7280542b4307f3c5e1cce264e426edd984b161b))
+* **frontend:** opacity on token colours, empty analytics chart, overflowing prices ([6241268](https://github.com/izumi101/EventHub/commit/6241268bdeaa343e1f209816502c25f476240bf8))
+* **frontend:** page through My Events and the moderation queue ([0ffde6b](https://github.com/izumi101/EventHub/commit/0ffde6b3f8e1e0032189124bd9d46700642fa3c6))
+* **frontend:** tell outages apart from user errors in every form ([db5660f](https://github.com/izumi101/EventHub/commit/db5660f4db6d3db65db4fc4dc979acffd40b4268))
+* step-up for file downloads and green dependency audits ([f5ece86](https://github.com/izumi101/EventHub/commit/f5ece86cd8656e3fa6bfcde52b6a1d66f20726a3))
+
+
+### Performance Improvements
+
+* **frontend:** cache gallery photos for a year ([3241eaf](https://github.com/izumi101/EventHub/commit/3241eafcc2abf0d44d3db2daab817e2eb83cdd36))
+
+
+### Documentation
+
+* analytics report contract, Postman requests and handoff note ([e7dbfb0](https://github.com/izumi101/EventHub/commit/e7dbfb005f1051c1272f7411ac150743710d7aa4))
+* compact, readable er diagram ([1c6ff65](https://github.com/izumi101/EventHub/commit/1c6ff65622b5d53fdaa9edc1c1576bb02463b86a))
+* english readme and end-term project documents ([ffa211a](https://github.com/izumi101/EventHub/commit/ffa211a9d834e3752984b261480842f54afcfd97))
+* english readme in the end-term format ([f66dfdd](https://github.com/izumi101/EventHub/commit/f66dfdd2a6400f2afc37ce4ee4431d1e2938e8f1))
+* event photo gallery contract ([d16a017](https://github.com/izumi101/EventHub/commit/d16a01745d00b0b457aab70dc9b0261ab97f9895))
+* event photos on the demo deployment ([08a8318](https://github.com/izumi101/EventHub/commit/08a8318e1be92e935cb543619f940cef101763ec))
+* organizer dashboard handoff and test run ([4e1141d](https://github.com/izumi101/EventHub/commit/4e1141d570834f4d4afa2bc63a5f84e7bb9342bb))
+* organizer dashboard phase 2 plan and batch A contract ([02813e8](https://github.com/izumi101/EventHub/commit/02813e8ffb35a99c4307c2f5757f95e17b90608e))
+* project documents, diagrams and AI usage for the end-term ([d212b55](https://github.com/izumi101/EventHub/commit/d212b5538a65a58548725f4b252112efced1540c))
+
 ## [1.3.0](https://github.com/izumi101/EventHub/compare/v1.2.0...v1.3.0) (2026-11-21)
 
 
