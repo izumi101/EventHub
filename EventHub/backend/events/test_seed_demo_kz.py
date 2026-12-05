@@ -461,7 +461,10 @@ class SeededDemoTests(TestCase):
             )
 
     def test_pending_holds_exist_only_for_upcoming_events_and_are_short_lived(self):
-        now = timezone.now()
+        # Compare with the moment of seeding, not the wall clock: on a slow CI run
+        # this test may start long after setUpTestData, and the holds would look
+        # older than they were when the seed created them.
+        now = self.now
         holds = Registration.objects.filter(status='pending')
         self.assertTrue(holds.exists())
         self.assertLessEqual(holds.count(), 12)
